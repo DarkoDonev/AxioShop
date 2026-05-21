@@ -1,0 +1,21 @@
+<section class="account-page">
+  <div class="account-page__panel">
+    <p class="account-page__eyebrow">Customer</p>
+    <h1>Account</h1>
+    <p class="account-page__description">
+      Review your profile, orders, saved details, and shopping preferences.
+    </p>
+
+    <dl class="account-page__details">
+      <div>
+        <dt>Name</dt>
+        <dd>{{ user.name || 'Customer' }} {{ user.surname || '' }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ user.email || 'Not available' }}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+

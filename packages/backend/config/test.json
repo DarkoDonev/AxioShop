@@ -1,0 +1,11 @@
+{
+  "formatLogsForKibana": true,
+  "mail": {
+    "from": "AxioShop DEV <no-reply@axioshop.local>"
+  },
+  "redis": {
+    "host": "axioshop-redis",
+    "port": "6379"
+  },
+  "LUCENE_HOST": "http://lucene:8080"
+}

@@ -1,0 +1,35 @@
+require('dotenv').config();
+
+import {Sequelize} from "sequelize-typescript";
+import user_roles from "./models/UserRole";
+import users from "./models/User";
+import roles from "./models/Role";
+
+const sequelizeConnection = new Sequelize({
+    dialect: 'mysql',
+    database: process.env["DB_DATABASE"]!,
+    host: process.env["DB_HOST"]!,
+    port: parseInt(process.env["DB_PORT"]!),
+    username: process.env["DB_USER"]!,
+    password: process.env["DB_PASSWORD"]!,
+    models: [
+        roles,
+        user_roles,
+        users,
+    ],
+    dialectOptions: {
+        connectTimeout: 15000,
+    },
+    pool: {
+        max: 30,
+        min: 0,
+        idle: 200000,
+        acquire: 30000,
+    },
+    query: {
+        logging: false,
+    },
+    logging: false,
+});
+
+export default sequelizeConnection;

@@ -1,0 +1,57 @@
+.account-page {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+.account-page__panel {
+  width: min(100%, 36rem);
+  padding: 1.5rem;
+  border: 1px solid #d9e1e8;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.account-page__eyebrow {
+  margin: 0 0 0.5rem;
+  color: #3949ab;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.account-page h1 {
+  margin: 0;
+  color: #1f2d3d;
+  font-size: 2rem;
+}
+
+.account-page__description {
+  color: #455a64;
+  line-height: 1.6;
+}
+
+.account-page__details {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+}
+
+.account-page__details div {
+  padding-top: 1rem;
+  border-top: 1px solid #e6edf3;
+}
+
+.account-page__details dt {
+  color: #607d8b;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.account-page__details dd {
+  margin: 0.25rem 0 0;
+  color: #263238;
+}
+

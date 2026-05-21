@@ -1,0 +1,13 @@
+{
+  "formatLogsForKibana": false,
+  "mail": {
+    "from": "AxioShop DEV <no-reply@axioshop.local>",
+    "link": "http://localhost:3500",
+    "frontendLink": "http://localhost:4200"
+  },
+  "redis": {
+    "host": "localhost",
+    "port": "6379"
+  },
+  "domain": "localhost:3500"
+}

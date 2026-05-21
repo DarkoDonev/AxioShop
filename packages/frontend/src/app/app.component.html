@@ -1,0 +1,41 @@
+<div id="app">
+  <header class="navbar">
+    <a [routerLink]="homePath" class="navbar__brand">AxioShop</a>
+
+    <nav class="navbar__links" aria-label="Primary navigation">
+      <a [routerLink]="homePath" class="navbar__link">Home</a>
+
+      <ng-container *ngIf="!isAdmin && !isShop">
+        <a routerLink="/" fragment="catalog" class="navbar__link">Catalog</a>
+        <a routerLink="/" fragment="deals" class="navbar__link">Deals</a>
+        <a routerLink="/" fragment="contact" class="navbar__link">Contact</a>
+      </ng-container>
+
+      <ng-container *ngIf="isAdmin">
+        <a routerLink="/admin/home" class="navbar__link">Dashboard</a>
+        <a routerLink="/admin/home" class="navbar__link">Users</a>
+        <a routerLink="/admin/home" class="navbar__link">Settings</a>
+      </ng-container>
+
+      <ng-container *ngIf="isShop">
+        <a routerLink="/shop/home" class="navbar__link">Dashboard</a>
+        <a routerLink="/shop/home" class="navbar__link">Products</a>
+        <a routerLink="/shop/home" class="navbar__link">Orders</a>
+      </ng-container>
+    </nav>
+
+    <div class="navbar__actions" *ngIf="!isLoggedIn">
+      <a routerLink="/login" class="navbar__button navbar__button--ghost">Login</a>
+      <a routerLink="/register" class="navbar__button navbar__button--primary">Register</a>
+    </div>
+
+    <div class="navbar__actions" *ngIf="isLoggedIn">
+      <a *ngIf="isCustomer" routerLink="/account" class="navbar__button navbar__button--ghost">Account</a>
+      <button type="button" class="navbar__button navbar__button--primary" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

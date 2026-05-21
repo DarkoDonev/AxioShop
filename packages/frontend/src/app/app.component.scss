@@ -1,0 +1,83 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 4.5rem;
+  padding: 0 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #d9e1e8;
+  box-shadow: 0 0.25rem 1rem rgba(38, 50, 56, 0.05);
+}
+
+.navbar__brand {
+  color: #1a237e;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navbar__link {
+  color: #455a64;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navbar__link:hover {
+  color: #1a237e;
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.navbar__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.navbar__button--ghost {
+  color: #3949ab;
+}
+
+.navbar__button--primary {
+  background: #3949ab;
+  color: #fff;
+}
+
+.app-main {
+  min-height: calc(100vh - 4.5rem);
+}
+
+@media (max-width: 720px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+  }
+
+  .navbar__links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+}
