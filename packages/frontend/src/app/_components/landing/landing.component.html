@@ -1,30 +1,31 @@
-<section class="landing">
-  <div class="landing__content">
-    <p class="landing__eyebrow">Single-shop e-commerce</p>
-    <h1 class="landing__title">{{ shopName }}</h1>
-    <p class="landing__tagline">{{ tagline }}</p>
-    <p class="landing__description">
+<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-500 px-6 py-14 text-white shadow-card sm:px-10 sm:py-16">
+  <div class="relative z-10 max-w-2xl">
+    <p class="text-xs font-bold uppercase tracking-widest text-brand-100">Single-shop e-commerce</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{{ shopName }}</h1>
+    <p class="mt-4 text-lg text-brand-100">{{ tagline }}</p>
+    <p class="mt-4 max-w-xl text-sm text-white/90 sm:text-base">
       AxioShop is being set up as a dedicated online store for one shop.
       Catalog, cart, and checkout will arrive in upcoming updates.
     </p>
-    <div class="landing__actions">
-      <a routerLink="/register" class="landing__cta landing__cta--primary">Create Account</a>
-      <a href="mailto:hello@axioshop.local" class="landing__cta landing__cta--secondary">Contact Us</a>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a routerLink="/register" class="ui-btn rounded-xl bg-white px-5 py-3 text-brand-700 hover:bg-brand-50 focus:ring-white">Create account</a>
+      <a href="mailto:hello@axioshop.local" class="ui-btn rounded-xl border border-white/40 px-5 py-3 text-white hover:bg-white/10 focus:ring-white">Contact us</a>
     </div>
   </div>
+  <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl"></div>
 </section>
 
-<section id="catalog" class="landing-band">
-  <h2>Catalog</h2>
-  <p>Product browsing, search, and featured collections will be available here.</p>
+<section id="catalog" class="ui-card mt-8">
+  <h2 class="text-xl font-bold text-zinc-900">Catalog</h2>
+  <p class="mt-2 text-sm text-zinc-600">Product browsing, search, and featured collections will be available here.</p>
 </section>
 
-<section id="deals" class="landing-band landing-band--alt">
-  <h2>Deals</h2>
-  <p>Promotions and limited offers will be highlighted in this section.</p>
+<section id="deals" class="ui-card mt-6 bg-brand-50/50">
+  <h2 class="text-xl font-bold text-zinc-900">Deals</h2>
+  <p class="mt-2 text-sm text-zinc-600">Promotions and limited offers will be highlighted in this section.</p>
 </section>
 
-<section id="contact" class="landing-band">
-  <h2>Contact</h2>
-  <p>For early access and store setup questions, contact hello&#64;axioshop.local.</p>
+<section id="contact" class="ui-card mt-6 mb-4">
+  <h2 class="text-xl font-bold text-zinc-900">Contact</h2>
+  <p class="mt-2 text-sm text-zinc-600">For early access and store setup questions, contact hello&#64;axioshop.local.</p>
 </section>

@@ -7,7 +7,6 @@ import {TokenStorageService} from '../../_services/token-storage.service';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent {
   loginForm = new FormGroup({
@@ -57,7 +56,7 @@ export class LoginComponent {
 
   private getHomePath() {
     if (this.tokenStorageService.hasRole('admin')) {
-      return '/admin/home';
+      return '/admin/dashboard';
     }
     if (this.tokenStorageService.hasRole('shop')) {
       return '/shop/home';

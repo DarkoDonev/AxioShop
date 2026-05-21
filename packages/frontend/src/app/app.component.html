@@ -1,41 +1,38 @@
-<div id="app">
-  <header class="navbar">
-    <a [routerLink]="homePath" class="navbar__brand">AxioShop</a>
+<div class="min-h-screen bg-zinc-50">
+  <header *ngIf="!isAdminRoute" class="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur">
+    <div class="ui-container flex flex-wrap items-center gap-3 py-3 sm:gap-4 sm:py-4">
+      <a [routerLink]="homePath" class="text-lg font-extrabold tracking-tight text-brand-700">AxioShop</a>
 
-    <nav class="navbar__links" aria-label="Primary navigation">
-      <a [routerLink]="homePath" class="navbar__link">Home</a>
+      <nav class="order-3 flex w-full gap-1 overflow-x-auto sm:order-2 sm:w-auto" aria-label="Primary navigation">
+        <a [routerLink]="homePath" routerLinkActive="ui-nav-link-active" [routerLinkActiveOptions]="{exact: isCustomer}" class="ui-nav-link shrink-0">Home</a>
 
-      <ng-container *ngIf="!isAdmin && !isShop">
-        <a routerLink="/" fragment="catalog" class="navbar__link">Catalog</a>
-        <a routerLink="/" fragment="deals" class="navbar__link">Deals</a>
-        <a routerLink="/" fragment="contact" class="navbar__link">Contact</a>
-      </ng-container>
+        <ng-container *ngIf="!isAdmin && !isShop">
+          <a routerLink="/" fragment="catalog" class="ui-nav-link shrink-0">Catalog</a>
+          <a routerLink="/" fragment="deals" class="ui-nav-link shrink-0">Deals</a>
+          <a routerLink="/" fragment="contact" class="ui-nav-link shrink-0">Contact</a>
+        </ng-container>
 
-      <ng-container *ngIf="isAdmin">
-        <a routerLink="/admin/home" class="navbar__link">Dashboard</a>
-        <a routerLink="/admin/home" class="navbar__link">Users</a>
-        <a routerLink="/admin/home" class="navbar__link">Settings</a>
-      </ng-container>
+        <ng-container *ngIf="isShop">
+          <a routerLink="/shop/home" routerLinkActive="ui-nav-link-active" class="ui-nav-link shrink-0">Dashboard</a>
+        </ng-container>
+      </nav>
 
-      <ng-container *ngIf="isShop">
-        <a routerLink="/shop/home" class="navbar__link">Dashboard</a>
-        <a routerLink="/shop/home" class="navbar__link">Products</a>
-        <a routerLink="/shop/home" class="navbar__link">Orders</a>
-      </ng-container>
-    </nav>
-
-    <div class="navbar__actions" *ngIf="!isLoggedIn">
-      <a routerLink="/login" class="navbar__button navbar__button--ghost">Login</a>
-      <a routerLink="/register" class="navbar__button navbar__button--primary">Register</a>
-    </div>
-
-    <div class="navbar__actions" *ngIf="isLoggedIn">
-      <a *ngIf="isCustomer" routerLink="/account" class="navbar__button navbar__button--ghost">Account</a>
-      <button type="button" class="navbar__button navbar__button--primary" (click)="logout()">Logout</button>
+      <div class="ml-auto flex items-center gap-2 sm:order-3">
+        <ng-container *ngIf="!isLoggedIn">
+          <a routerLink="/login" class="ui-btn-ghost px-3 py-2">Login</a>
+          <a routerLink="/register" class="ui-btn-primary px-3 py-2">Register</a>
+        </ng-container>
+        <ng-container *ngIf="isLoggedIn">
+          <a *ngIf="isCustomer" routerLink="/account" routerLinkActive="ui-nav-link-active" class="ui-btn-ghost px-3 py-2">Account</a>
+          <button type="button" class="ui-btn-primary px-3 py-2" (click)="logout()">Logout</button>
+        </ng-container>
+      </div>
     </div>
   </header>
 
-  <main class="app-main">
-    <router-outlet></router-outlet>
+  <main [class.ui-page]="!isAdminRoute" [class.!py-0]="isAdminRoute">
+    <div [class.ui-container]="!isAdminRoute">
+      <router-outlet></router-outlet>
+    </div>
   </main>
 </div>

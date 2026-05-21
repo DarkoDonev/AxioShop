@@ -1,3 +1,4 @@
+import {Op} from "sequelize";
 import users from "../sequelize/models/User";
 import roles from "../sequelize/models/Role";
 import {CreateUserBody, ShopUsersApi} from "axioshop-shared/src/api/UsersController-types";
@@ -10,7 +11,7 @@ import {comparePassword, createRefreshToken, createToken} from "../utils/jwtUtil
 
 export class UsersService {
     public async getAllUsers() {
-        return await users.findAll({
+        const foundUsers = await users.findAll({
             include: [
                 {
                     model: roles,
@@ -20,6 +21,8 @@ export class UsersService {
             ],
             attributes: {exclude: ['password']},
         });
+
+        return foundUsers.map(user => user.get({plain: true}));
     }
 
     public async signin(email: string, password: string) {
@@ -137,5 +140,122 @@ export class UsersService {
 
     async checkIfUserExists(email: string) {
         return await users.findOne({where: {email: email.trim().toLowerCase()}});
+    }
+
+    public async getUserById(id: number) {
+        const user = await users.findByPk(id, {
+            include: [
+                {
+                    model: roles,
+                    as: 'roles',
+                    through: {attributes: []},
+                },
+            ],
+            attributes: {exclude: ['password']},
+        });
+
+        if (!user) {
+            throw new HttpError(404, 'user not found');
+        }
+
+        return user.get({plain: true});
+    }
+
+    public async deleteUser(userId: number, requestingAdminId: number) {
+        if (userId === requestingAdminId) {
+            throw new HttpError(400, 'you cannot delete your own account');
+        }
+
+        const user = await users.findByPk(userId, {
+            include: [
+                {
+                    model: roles,
+                    as: 'roles',
+                    through: {attributes: []},
+                },
+            ],
+        });
+
+        if (!user) {
+            throw new HttpError(404, 'user not found');
+        }
+
+        const plainUser = user.get({plain: true});
+        const isAdmin = (plainUser.roles || []).some((role: {name: string}) => role.name === 'admin');
+        if (isAdmin) {
+            throw new HttpError(400, 'admin accounts cannot be deleted');
+        }
+
+        await sequelizeConnection.transaction(async transaction => {
+            await user_roles.destroy({where: {idUser: userId}, transaction});
+            await user.destroy({transaction});
+        });
+
+        return {message: 'user deleted successfully'};
+    }
+
+    public async updateProfile(userId: number, body: {
+        name: string;
+        surname: string;
+        email: string;
+        mobile_phone: string;
+    }) {
+        const name = body.name?.trim();
+        const surname = body.surname?.trim();
+        const normalizedEmail = body.email?.trim().toLowerCase();
+        const mobilePhone = body.mobile_phone?.trim();
+
+        if (!name || !surname || !normalizedEmail || !mobilePhone) {
+            throw new HttpError(400, 'name, surname, email, and mobile_phone are required');
+        }
+
+        const user = await users.findByPk(userId);
+        if (!user) {
+            throw new HttpError(404, 'user not found');
+        }
+
+        const existingUser = await users.findOne({
+            where: {
+                email: normalizedEmail,
+                id: {[Op.ne]: userId},
+            },
+        });
+
+        if (existingUser) {
+            throw new HttpError(409, 'user with this email already exists');
+        }
+
+        await user.update({
+            name,
+            surname,
+            email: normalizedEmail,
+            mobile_phone: mobilePhone,
+        });
+
+        return this.getUserById(userId);
+    }
+
+    public async changePassword(userId: number, currentPassword: string, newPassword: string) {
+        if (!currentPassword || !newPassword) {
+            throw new HttpError(400, 'current_password and new_password are required');
+        }
+
+        if (newPassword.length < 8) {
+            throw new HttpError(400, 'new password must be at least 8 characters');
+        }
+
+        const user = await users.findByPk(userId);
+        if (!user) {
+            throw new HttpError(404, 'user not found');
+        }
+
+        const passwordMatches = await comparePassword(currentPassword, user.password);
+        if (!passwordMatches) {
+            throw new HttpError(401, 'current password is incorrect');
+        }
+
+        await user.update({password: await encryptPassword(newPassword)});
+
+        return {message: 'password updated successfully'};
     }
 }

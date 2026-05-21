@@ -1,19 +1,24 @@
 import {Component} from '@angular/core';
-import {Router} from '@angular/router';
+import {NavigationEnd, Router} from '@angular/router';
+import {filter} from 'rxjs/operators';
 import {TokenStorageService} from './_services/token-storage.service';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
   title = 'AxioShop';
+  isAdminRoute = false;
 
   constructor(
     private router: Router,
-    private tokenStorageService: TokenStorageService
+    private tokenStorageService: TokenStorageService,
   ) {
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
+      this.isAdminRoute = this.router.url.startsWith('/admin');
+    });
+    this.isAdminRoute = this.router.url.startsWith('/admin');
   }
 
   get isLoggedIn() {
@@ -34,7 +39,7 @@ export class AppComponent {
 
   get homePath() {
     if (this.isAdmin) {
-      return '/admin/home';
+      return '/admin/dashboard';
     }
     if (this.isShop) {
       return '/shop/home';

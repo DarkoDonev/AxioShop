@@ -31,7 +31,7 @@ export class RoleGuard implements CanActivate {
 
   private getHomePath() {
     if (this.tokenStorageService.hasRole('admin')) {
-      return '/admin/home';
+      return '/admin/dashboard';
     }
     if (this.tokenStorageService.hasRole('shop')) {
       return '/shop/home';

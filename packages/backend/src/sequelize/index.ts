@@ -4,6 +4,7 @@ import {Sequelize} from "sequelize-typescript";
 import user_roles from "./models/UserRole";
 import users from "./models/User";
 import roles from "./models/Role";
+import products from "./models/Product";
 
 const sequelizeConnection = new Sequelize({
     dialect: 'mysql',
@@ -16,6 +17,7 @@ const sequelizeConnection = new Sequelize({
         roles,
         user_roles,
         users,
+        products,
     ],
     dialectOptions: {
         connectTimeout: 15000,

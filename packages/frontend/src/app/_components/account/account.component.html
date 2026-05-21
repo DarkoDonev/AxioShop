@@ -1,21 +1,20 @@
-<section class="account-page">
-  <div class="account-page__panel">
-    <p class="account-page__eyebrow">Customer</p>
-    <h1>Account</h1>
-    <p class="account-page__description">
-      Review your profile, orders, saved details, and shopping preferences.
-    </p>
+<div class="mx-auto max-w-2xl">
+  <header class="mb-8">
+    <p class="ui-eyebrow">Customer</p>
+    <h1 class="ui-title">Account</h1>
+    <p class="ui-subtitle">Your profile and shopping details.</p>
+  </header>
 
-    <dl class="account-page__details">
+  <section class="ui-card">
+    <dl class="grid gap-5 sm:grid-cols-2">
       <div>
-        <dt>Name</dt>
-        <dd>{{ user.name || 'Customer' }} {{ user.surname || '' }}</dd>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Name</dt>
+        <dd class="mt-1 text-base font-medium text-zinc-900">{{ user.name || 'Customer' }} {{ user.surname || '' }}</dd>
       </div>
       <div>
-        <dt>Email</dt>
-        <dd>{{ user.email || 'Not available' }}</dd>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Email</dt>
+        <dd class="mt-1 text-base font-medium text-zinc-900">{{ user.email || 'Not available' }}</dd>
       </div>
     </dl>
-  </div>
-</section>
-
+  </section>
+</div>

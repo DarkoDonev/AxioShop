@@ -1,22 +1,11 @@
 import {Component} from '@angular/core';
-import {AbstractControl, FormControl, FormGroup, ValidationErrors, Validators} from '@angular/forms';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {AuthService} from '../../_services/auth.service';
-
-const passwordMatchValidator = (control: AbstractControl): ValidationErrors | null => {
-  const password = control.get('password')?.value;
-  const repeatPassword = control.get('repeat_password')?.value;
-
-  if (!password || !repeatPassword) {
-    return null;
-  }
-
-  return password === repeatPassword ? null : {passwordMismatch: true};
-};
+import {passwordMatchValidator} from '../../utils/form-validators';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss'],
 })
 export class RegisterComponent {
   registrationForm = new FormGroup({
