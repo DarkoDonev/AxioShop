@@ -7,7 +7,13 @@ import {AdminLayoutComponent} from './_components/admin-layout/admin-layout.comp
 import {AdminDashboardComponent} from './_components/admin-dashboard/admin-dashboard.component';
 import {AdminUsersComponent} from './_components/admin-users/admin-users.component';
 import {AdminSettingsComponent} from './_components/admin-settings/admin-settings.component';
-import {ShopHomeComponent} from './_components/shop-home/shop-home.component';
+import {ShopLayoutComponent} from './_components/shop-layout/shop-layout.component';
+import {ShopDashboardComponent} from './_components/shop-dashboard/shop-dashboard.component';
+import {ShopCatalogComponent} from './_components/shop-catalog/shop-catalog.component';
+import {ShopProductDetailComponent} from './_components/shop-product-detail/shop-product-detail.component';
+import {ShopOrdersComponent} from './_components/shop-orders/shop-orders.component';
+import {ShopOrderDetailComponent} from './_components/shop-order-detail/shop-order-detail.component';
+import {ShopSettingsComponent} from './_components/shop-settings/shop-settings.component';
 import {AccountComponent} from './_components/account/account.component';
 import {RoleGuard} from './_guards/role.guard';
 
@@ -29,8 +35,22 @@ const routes: Routes = [
       {path: 'home', redirectTo: 'dashboard', pathMatch: 'full'},
     ],
   },
-  {path: 'shop', redirectTo: 'shop/home', pathMatch: 'full'},
-  {path: 'shop/home', component: ShopHomeComponent, canActivate: [RoleGuard], data: {roles: ['shop']}},
+  {
+    path: 'shop',
+    component: ShopLayoutComponent,
+    canActivate: [RoleGuard],
+    data: {roles: ['shop']},
+    children: [
+      {path: '', redirectTo: 'dashboard', pathMatch: 'full'},
+      {path: 'dashboard', component: ShopDashboardComponent},
+      {path: 'catalog/products/:id', component: ShopProductDetailComponent},
+      {path: 'catalog', component: ShopCatalogComponent},
+      {path: 'orders', component: ShopOrdersComponent},
+      {path: 'orders/:id', component: ShopOrderDetailComponent},
+      {path: 'settings', component: ShopSettingsComponent},
+      {path: 'home', redirectTo: 'dashboard', pathMatch: 'full'},
+    ],
+  },
   {path: '**', redirectTo: ''},
 ];
 

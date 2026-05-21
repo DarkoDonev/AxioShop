@@ -1,5 +1,5 @@
 <div class="min-h-screen bg-zinc-50">
-  <header *ngIf="!isAdminRoute" class="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur">
+  <header *ngIf="!isAdminRoute && !isShopRoute" class="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur">
     <div class="ui-container flex flex-wrap items-center gap-3 py-3 sm:gap-4 sm:py-4">
       <a [routerLink]="homePath" class="text-lg font-extrabold tracking-tight text-brand-700">AxioShop</a>
 
@@ -12,9 +12,6 @@
           <a routerLink="/" fragment="contact" class="ui-nav-link shrink-0">Contact</a>
         </ng-container>
 
-        <ng-container *ngIf="isShop">
-          <a routerLink="/shop/home" routerLinkActive="ui-nav-link-active" class="ui-nav-link shrink-0">Dashboard</a>
-        </ng-container>
       </nav>
 
       <div class="ml-auto flex items-center gap-2 sm:order-3">
@@ -30,8 +27,8 @@
     </div>
   </header>
 
-  <main [class.ui-page]="!isAdminRoute" [class.!py-0]="isAdminRoute">
-    <div [class.ui-container]="!isAdminRoute">
+  <main [class.ui-page]="!isAdminRoute && !isShopRoute" [class.!py-0]="isAdminRoute || isShopRoute">
+    <div [class.ui-container]="!isAdminRoute && !isShopRoute">
       <router-outlet></router-outlet>
     </div>
   </main>

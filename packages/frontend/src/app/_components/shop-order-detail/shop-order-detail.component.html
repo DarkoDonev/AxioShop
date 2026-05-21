@@ -1,0 +1,86 @@
+<a routerLink="/shop/orders" class="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800">
+  &larr; Back to orders
+</a>
+
+<p *ngIf="error" class="ui-alert-error mb-6">{{ error }}</p>
+<p *ngIf="successMessage" class="ui-alert-success mb-6">{{ successMessage }}</p>
+
+<div *ngIf="isLoading" class="h-64 animate-pulse rounded-2xl bg-zinc-200/70"></div>
+
+<ng-container *ngIf="!isLoading && order">
+  <section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-600 px-6 py-8 text-white shadow-card sm:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-widest text-white/70">Order #{{ order.id }}</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight">{{ formatCurrency(order.total_amount) }}</h1>
+        <p class="mt-2 text-sm text-white/85">Placed {{ formatDate(order.createdAt) }}</p>
+      </div>
+      <span class="rounded-full px-3 py-1 text-sm font-semibold capitalize" [ngClass]="getStatusBadgeClass(order.status)">
+        {{ order.status }}
+      </span>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <section class="ui-card lg:col-span-1">
+      <h2 class="text-lg font-semibold text-zinc-900">Customer</h2>
+      <dl class="mt-4 space-y-3 text-sm">
+        <div>
+          <dt class="text-zinc-500">Name</dt>
+          <dd class="font-medium text-zinc-900">{{ order.customer_name }}</dd>
+        </div>
+        <div>
+          <dt class="text-zinc-500">Email</dt>
+          <dd class="font-medium text-zinc-900">{{ order.customer_email }}</dd>
+        </div>
+        <div *ngIf="order.customer_phone">
+          <dt class="text-zinc-500">Phone</dt>
+          <dd class="font-medium text-zinc-900">{{ order.customer_phone }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="ui-card lg:col-span-2">
+      <h2 class="text-lg font-semibold text-zinc-900">Order items</h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+          <thead class="border-b border-zinc-200 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            <tr>
+              <th class="py-2 pr-4">Product</th>
+              <th class="py-2 pr-4">Qty</th>
+              <th class="py-2 pr-4">Unit price</th>
+              <th class="py-2">Line total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of order.items" class="border-b border-zinc-100">
+              <td class="py-3 pr-4 font-medium text-zinc-900">{{ item.product_name }}</td>
+              <td class="py-3 pr-4 text-zinc-600">{{ item.quantity }}</td>
+              <td class="py-3 pr-4">
+                <span *ngIf="item.discount_price != null && item.discount_price < item.unit_price" class="text-zinc-400 line-through mr-1">{{ formatCurrency(item.unit_price) }}</span>
+                {{ formatCurrency(itemEffectivePrice(item)) }}
+              </td>
+              <td class="py-3 font-semibold text-zinc-900">{{ formatCurrency(item.line_total) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="ui-card mt-6">
+    <h2 class="text-lg font-semibold text-zinc-900">Update status</h2>
+    <p class="mt-1 text-sm text-zinc-500">Manually process this order by changing its status.</p>
+    <form class="mt-4 flex flex-wrap items-end gap-4" [formGroup]="statusForm" (ngSubmit)="updateStatus()">
+      <div class="min-w-[200px] flex-1">
+        <label class="ui-label" for="orderStatus">Status</label>
+        <select id="orderStatus" class="ui-input mt-1" formControlName="status">
+          <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+        </select>
+      </div>
+      <button type="submit" class="ui-btn-primary" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : 'Update status' }}
+      </button>
+    </form>
+  </section>
+</ng-container>

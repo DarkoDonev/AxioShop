@@ -1,0 +1,140 @@
+<a routerLink="/shop/catalog" class="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800">
+  &larr; Back to catalog
+</a>
+
+<p *ngIf="error" class="ui-alert-error mb-6">{{ error }}</p>
+<p *ngIf="successMessage" class="ui-alert-success mb-6">{{ successMessage }}</p>
+
+<div *ngIf="isLoading" class="h-64 animate-pulse rounded-2xl bg-zinc-200/70"></div>
+
+<ng-container *ngIf="!isLoading && product">
+  <section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800 via-slate-700 to-brand-700 px-6 py-8 text-white shadow-card sm:px-8">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-widest text-white/70">{{ categoryName }}</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight">{{ product.name }}</h1>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span *ngIf="hasDiscount()" class="text-lg text-white/60 line-through">{{ formatPrice(product.price) }}</span>
+          <span class="text-2xl font-bold">{{ formatPrice(effectivePrice()) }}</span>
+        </div>
+      </div>
+      <span
+        class="self-start rounded-full px-3 py-1 text-sm font-semibold"
+        [ngClass]="product.active ? 'bg-emerald-400/30 text-emerald-100' : 'bg-zinc-500/30 text-zinc-200'"
+      >
+        {{ product.active ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <section class="ui-card lg:col-span-1">
+      <h2 class="text-lg font-semibold text-zinc-900">Product photo</h2>
+      <div class="mt-4 aspect-square overflow-hidden rounded-2xl bg-zinc-100">
+        <img *ngIf="imagePreviewUrl" [src]="imagePreviewUrl" [alt]="product.name" class="h-full w-full object-cover" />
+        <div *ngIf="!imagePreviewUrl" class="flex h-full items-center justify-center text-sm text-zinc-500">No image</div>
+      </div>
+      <label class="mt-4 block">
+        <span class="ui-label">Replace photo</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-sm" (change)="onImageSelected($event)" />
+      </label>
+    </section>
+
+    <section class="ui-card lg:col-span-2">
+      <h2 class="text-lg font-semibold text-zinc-900">Edit product</h2>
+      <p class="mt-1 text-sm text-zinc-500">Update details, pricing, and availability.</p>
+
+      <form class="mt-6 space-y-4" [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <div>
+          <label class="ui-label" for="productName">Name</label>
+          <input id="productName" class="ui-input mt-1" formControlName="name" />
+        </div>
+
+        <div>
+          <label class="ui-label" for="productCategory">Category</label>
+          <select id="productCategory" class="ui-input mt-1" formControlName="category_id">
+            <option [ngValue]="null" disabled>Select category</option>
+            <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="ui-label" for="productDescription">Description</label>
+          <textarea id="productDescription" class="ui-input mt-1 min-h-[100px]" formControlName="description"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="ui-label" for="productPrice">Price ($)</label>
+            <input id="productPrice" type="number" min="0" step="0.01" class="ui-input mt-1" formControlName="price" />
+          </div>
+          <div>
+            <label class="ui-label" for="productDiscount">Discount price ($)</label>
+            <input id="productDiscount" type="number" min="0" step="0.01" class="ui-input mt-1" formControlName="discount_price" />
+            <p *ngIf="discountPercentHint" class="mt-1 text-xs text-emerald-600">{{ discountPercentHint }}</p>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-zinc-700">
+          <input type="checkbox" formControlName="active" class="rounded border-zinc-300" />
+          Active (visible in store)
+        </label>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button type="submit" class="ui-btn-primary" [disabled]="isSaving">
+            {{ isSaving ? 'Saving...' : 'Save changes' }}
+          </button>
+          <button type="button" class="ui-btn-danger" [disabled]="isDeleting" (click)="openDeleteModal()">
+            Delete product
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</ng-container>
+
+<!-- Delete product modal -->
+<div
+  *ngIf="showDeleteModal && product"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="delete-product-title"
+>
+  <button
+    type="button"
+    class="absolute inset-0 bg-zinc-900/50 backdrop-blur-sm"
+    aria-label="Close dialog"
+    [disabled]="isDeleting"
+    (click)="closeDeleteModal()"
+  ></button>
+
+  <div class="relative w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card">
+    <div class="bg-gradient-to-r from-red-50 to-rose-50 px-6 py-4">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-red-600">
+          <svg class="h-5 w-5" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+          </svg>
+        </span>
+        <h2 id="delete-product-title" class="text-lg font-semibold text-zinc-900">Delete product?</h2>
+      </div>
+    </div>
+    <div class="p-6">
+      <p class="text-sm text-zinc-600">
+        You are about to permanently remove
+        <span class="font-semibold text-zinc-900">{{ product.name }}</span>.
+      </p>
+      <p class="mt-2 text-sm text-red-600">This action cannot be undone. The product image will also be deleted.</p>
+
+      <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button type="button" class="ui-btn-secondary w-full sm:w-auto" [disabled]="isDeleting" (click)="closeDeleteModal()">
+          Cancel
+        </button>
+        <button type="button" class="ui-btn-danger w-full sm:w-auto" [disabled]="isDeleting" (click)="confirmDelete()">
+          {{ isDeleting ? 'Deleting...' : 'Delete product' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

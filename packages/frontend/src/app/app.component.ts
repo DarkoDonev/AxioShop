@@ -10,15 +10,21 @@ import {TokenStorageService} from './_services/token-storage.service';
 export class AppComponent {
   title = 'AxioShop';
   isAdminRoute = false;
+  isShopRoute = false;
 
   constructor(
     private router: Router,
     private tokenStorageService: TokenStorageService,
   ) {
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
-      this.isAdminRoute = this.router.url.startsWith('/admin');
+      this.updateRouteFlags();
     });
+    this.updateRouteFlags();
+  }
+
+  private updateRouteFlags(): void {
     this.isAdminRoute = this.router.url.startsWith('/admin');
+    this.isShopRoute = this.router.url.startsWith('/shop');
   }
 
   get isLoggedIn() {
@@ -42,7 +48,7 @@ export class AppComponent {
       return '/admin/dashboard';
     }
     if (this.isShop) {
-      return '/shop/home';
+      return '/shop/dashboard';
     }
     return '/';
   }

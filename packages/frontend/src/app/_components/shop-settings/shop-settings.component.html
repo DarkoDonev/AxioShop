@@ -1,0 +1,107 @@
+<section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800 via-amber-700 to-brand-600 px-6 py-8 text-white shadow-card sm:px-8 sm:py-10">
+  <div class="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-5">
+      <span
+        *ngIf="!isLoadingProfile"
+        class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-xl font-extrabold backdrop-blur-sm ring-2 ring-white/30"
+      >
+        {{ initials }}
+      </span>
+      <span *ngIf="isLoadingProfile" class="h-16 w-16 shrink-0 animate-pulse rounded-2xl bg-white/20"></span>
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-widest text-white/70">Your account</p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ displayName }}</h1>
+        <p *ngIf="profile" class="mt-1 text-sm text-white/80">{{ profile.email }}</p>
+        <p *ngIf="!isLoadingProfile" class="mt-2 text-sm text-white/70">Update your profile and keep your credentials secure.</p>
+      </div>
+    </div>
+
+    <div *ngIf="profile && !isLoadingProfile" class="rounded-2xl bg-white/15 px-5 py-4 backdrop-blur-sm">
+      <p class="text-xs font-medium text-white/70">Role</p>
+      <p class="mt-1 text-lg font-bold">Shop owner</p>
+      <p class="mt-1 text-xs text-white/70">{{ profile.mobile_phone }}</p>
+    </div>
+  </div>
+</section>
+
+<p *ngIf="profileError && !isLoadingProfile" class="ui-alert-error mb-6">{{ profileError }}</p>
+
+<div *ngIf="isLoadingProfile" class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+  <div class="h-80 animate-pulse rounded-2xl bg-zinc-200/70 lg:col-span-2"></div>
+  <div class="h-80 animate-pulse rounded-2xl bg-zinc-200/70"></div>
+</div>
+
+<ng-container *ngIf="!isLoadingProfile">
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <section class="ui-card lg:col-span-2">
+      <h2 class="text-lg font-semibold text-zinc-900">Profile details</h2>
+      <p class="mt-1 text-sm text-zinc-600">Information for your shop account.</p>
+
+      <form class="mt-6 space-y-4" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label>
+            <span class="ui-label">Name</span>
+            <input type="text" formControlName="name" autocomplete="given-name" class="ui-input">
+          </label>
+          <label>
+            <span class="ui-label">Surname</span>
+            <input type="text" formControlName="surname" autocomplete="family-name" class="ui-input">
+          </label>
+        </div>
+        <label>
+          <span class="ui-label">Email</span>
+          <input type="email" formControlName="email" autocomplete="email" class="ui-input">
+        </label>
+        <label>
+          <span class="ui-label">Mobile phone</span>
+          <input type="tel" formControlName="mobile_phone" autocomplete="tel" class="ui-input">
+        </label>
+
+        <p *ngIf="profileMessage" class="ui-alert-success">{{ profileMessage }}</p>
+
+        <button type="submit" class="ui-btn-primary" [disabled]="isSavingProfile">
+          {{ isSavingProfile ? 'Saving changes...' : 'Save profile' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="ui-card bg-gradient-to-br from-zinc-50 to-amber-50/40">
+      <h2 class="text-lg font-semibold text-zinc-900">Security tips</h2>
+      <ul class="mt-6 space-y-3">
+        <li *ngFor="let tip of securityTips" class="rounded-xl border border-zinc-200/80 bg-white p-4 shadow-sm">
+          <p class="text-sm font-semibold text-zinc-900">{{ tip.title }}</p>
+          <p class="mt-1 text-xs text-zinc-600">{{ tip.text }}</p>
+        </li>
+      </ul>
+      <a routerLink="/shop/dashboard" class="ui-btn-secondary mt-6 inline-flex w-full justify-center text-sm">
+        Back to dashboard
+      </a>
+    </section>
+  </div>
+
+  <section class="ui-card mt-6">
+    <h2 class="text-lg font-semibold text-zinc-900">Change password</h2>
+    <form class="mt-6 max-w-md space-y-4" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      <label>
+        <span class="ui-label">Current password</span>
+        <input type="password" formControlName="current_password" autocomplete="current-password" class="ui-input">
+      </label>
+      <label>
+        <span class="ui-label">New password</span>
+        <input type="password" formControlName="new_password" autocomplete="new-password" class="ui-input">
+      </label>
+      <label>
+        <span class="ui-label">Repeat new password</span>
+        <input type="password" formControlName="repeat_password" autocomplete="new-password" class="ui-input">
+      </label>
+
+      <p *ngIf="passwordForm.touched && passwordForm.hasError('passwordMismatch')" class="text-sm text-red-600">Passwords do not match.</p>
+      <p *ngIf="passwordError" class="ui-alert-error">{{ passwordError }}</p>
+      <p *ngIf="passwordMessage" class="ui-alert-success">{{ passwordMessage }}</p>
+
+      <button type="submit" class="ui-btn-primary" [disabled]="isSavingPassword">
+        {{ isSavingPassword ? 'Updating password...' : 'Update password' }}
+      </button>
+    </form>
+  </section>
+</ng-container>

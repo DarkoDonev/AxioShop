@@ -12,6 +12,7 @@ import {
 } from "sequelize-typescript";
 import {IProduct} from "axioshop-shared/src/db-models/IProduct";
 import users from "./User";
+import categories from "./Category";
 
 @Table({
     charset: 'utf8mb4',
@@ -38,6 +39,38 @@ export default class products extends Model<IProduct> {
     })
     declare shop_user_id: number;
 
+    @ForeignKey(() => categories)
+    @Column({
+        type: DataType.INTEGER,
+        allowNull: true,
+    })
+    declare category_id: number | null;
+
+    @Column({
+        type: DataType.TEXT,
+        allowNull: true,
+    })
+    declare description: string | null;
+
+    @Column({
+        type: DataType.DECIMAL(10, 2),
+        allowNull: false,
+        defaultValue: 0,
+    })
+    declare price: number;
+
+    @Column({
+        type: DataType.DECIMAL(10, 2),
+        allowNull: true,
+    })
+    declare discount_price: number | null;
+
+    @Column({
+        type: DataType.STRING,
+        allowNull: true,
+    })
+    declare image_path: string | null;
+
     @Column({
         type: DataType.BOOLEAN,
         allowNull: false,
@@ -61,4 +94,7 @@ export default class products extends Model<IProduct> {
 
     @BelongsTo(() => users, 'shop_user_id')
     declare shopUser: users;
+
+    @BelongsTo(() => categories, 'category_id')
+    declare category: categories | null;
 }

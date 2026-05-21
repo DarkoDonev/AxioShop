@@ -5,6 +5,9 @@ import user_roles from "./models/UserRole";
 import users from "./models/User";
 import roles from "./models/Role";
 import products from "./models/Product";
+import categories from "./models/Category";
+import orders from "./models/Order";
+import order_items from "./models/OrderItem";
 
 const sequelizeConnection = new Sequelize({
     dialect: 'mysql',
@@ -18,6 +21,9 @@ const sequelizeConnection = new Sequelize({
         user_roles,
         users,
         products,
+        categories,
+        orders,
+        order_items,
     ],
     dialectOptions: {
         connectTimeout: 15000,

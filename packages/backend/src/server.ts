@@ -2,6 +2,7 @@ import * as bodyParser from 'body-parser';
 import {Action, UnauthorizedError, useExpressServer} from 'routing-controllers';
 import 'reflect-metadata';
 import express from 'express';
+import path from 'path';
 import responseTime from 'response-time';
 import morgan from 'morgan';
 import moment from 'moment';
@@ -66,6 +67,7 @@ app.use(morgan((tokens, req, res) => {
 
 app.use(bodyParser.json());
 app.use(helmet.hidePoweredBy());
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 const fileExtension = __filename.endsWith('.ts') ? 'ts' : 'js';
 

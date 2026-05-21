@@ -59,7 +59,7 @@ export class LoginComponent {
       return '/admin/dashboard';
     }
     if (this.tokenStorageService.hasRole('shop')) {
-      return '/shop/home';
+      return '/shop/dashboard';
     }
     return '/';
   }
