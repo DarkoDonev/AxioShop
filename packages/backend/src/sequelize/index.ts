@@ -4,6 +4,11 @@ import {Sequelize} from "sequelize-typescript";
 import user_roles from "./models/UserRole";
 import users from "./models/User";
 import roles from "./models/Role";
+import products from "./models/Product";
+import categories from "./models/Category";
+import orders from "./models/Order";
+import order_items from "./models/OrderItem";
+import shop_storefront_settings from "./models/ShopStorefrontSettings";
 
 const sequelizeConnection = new Sequelize({
     dialect: 'mysql',
@@ -16,6 +21,11 @@ const sequelizeConnection = new Sequelize({
         roles,
         user_roles,
         users,
+        products,
+        categories,
+        orders,
+        order_items,
+        shop_storefront_settings,
     ],
     dialectOptions: {
         connectTimeout: 15000,

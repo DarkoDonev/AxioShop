@@ -1,22 +1,12 @@
 import {Component} from '@angular/core';
-import {AbstractControl, FormControl, FormGroup, ValidationErrors, Validators} from '@angular/forms';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {AppUiService} from '../../_services/app-ui.service';
 import {AuthService} from '../../_services/auth.service';
-
-const passwordMatchValidator = (control: AbstractControl): ValidationErrors | null => {
-  const password = control.get('password')?.value;
-  const repeatPassword = control.get('repeat_password')?.value;
-
-  if (!password || !repeatPassword) {
-    return null;
-  }
-
-  return password === repeatPassword ? null : {passwordMismatch: true};
-};
+import {passwordMatchValidator} from '../../utils/form-validators';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss'],
 })
 export class RegisterComponent {
   registrationForm = new FormGroup({
@@ -32,7 +22,10 @@ export class RegisterComponent {
   registrationMessage = '';
   registrationError = '';
 
-  constructor(private authService: AuthService) {
+  constructor(
+    private authService: AuthService,
+    readonly appUi: AppUiService,
+  ) {
   }
 
   registerCustomer() {
@@ -50,12 +43,12 @@ export class RegisterComponent {
       user,
     }).subscribe({
       next: () => {
-        this.registrationMessage = 'Your customer account has been created.';
+        this.registrationMessage = this.appUi.ui.auth.register.success;
         this.registrationForm.reset();
         this.isRegistering = false;
       },
       error: error => {
-        this.registrationError = error?.error?.message || 'Registration failed. Please try again.';
+        this.registrationError = error?.error?.message || this.appUi.ui.auth.register.failed;
         this.isRegistering = false;
       },
     });

@@ -1,0 +1,279 @@
+<!-- Hero -->
+<section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 px-6 py-8 text-white shadow-card sm:px-8 sm:py-10">
+  <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <div class="max-w-xl">
+      <p class="text-sm font-semibold uppercase tracking-widest text-white/70">{{ appUi.ui.admin.users.eyebrow }}</p>
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ appUi.ui.admin.users.title }}</h1>
+      <p class="mt-3 text-sm text-white/85 sm:text-base">{{ appUi.ui.admin.users.subtitle }}</p>
+    </div>
+
+    <div *ngIf="!isLoading && stats" class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div class="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
+        <p class="text-xs font-medium text-white/70">{{ appUi.ui.admin.users.total }}</p>
+        <p class="mt-1 text-2xl font-bold">{{ stats.totalUsers }}</p>
+      </div>
+      <div class="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
+        <p class="text-xs font-medium text-white/70">{{ appUi.ui.admin.users.shopOwners }}</p>
+        <p class="mt-1 text-2xl font-bold">{{ stats.shopUsers }}</p>
+      </div>
+      <div class="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm col-span-2 sm:col-span-1">
+        <p class="text-xs font-medium text-white/70">{{ appUi.ui.admin.users.customers }}</p>
+        <p class="mt-1 text-2xl font-bold">{{ stats.customerUsers }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
+  <div class="pointer-events-none absolute -bottom-16 left-1/4 h-40 w-40 rounded-full bg-rose-400/30 blur-3xl"></div>
+</section>
+
+<p *ngIf="loadError" class="ui-alert-error mb-6">{{ loadError }}</p>
+<p *ngIf="deleteError" class="ui-alert-error mb-6">{{ deleteError }}</p>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="space-y-6">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div *ngFor="let _ of [1,2,3]" class="h-24 animate-pulse rounded-2xl bg-zinc-200/70"></div>
+  </div>
+  <div class="h-80 animate-pulse rounded-2xl bg-zinc-200/70"></div>
+  <div class="h-96 animate-pulse rounded-2xl bg-zinc-200/70"></div>
+</div>
+
+<ng-container *ngIf="!isLoading">
+  <!-- Mini stats -->
+  <section class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <article class="ui-stat-card flex items-center gap-4">
+      <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-sm">
+        <svg class="h-6 w-6" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z"/>
+        </svg>
+      </span>
+      <div>
+        <p class="text-sm text-zinc-500">All accounts</p>
+        <p class="text-2xl font-bold text-zinc-900">{{ allUsers.length }}</p>
+      </div>
+    </article>
+    <article class="ui-stat-card flex items-center gap-4">
+      <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm">
+        <svg class="h-6 w-6" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64"/>
+        </svg>
+      </span>
+      <div>
+        <p class="text-sm text-zinc-500">Can be removed</p>
+        <p class="text-2xl font-bold text-zinc-900">{{ deletableCount }}</p>
+      </div>
+    </article>
+    <article class="ui-stat-card flex items-center gap-4">
+      <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+        <svg class="h-6 w-6" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+      </span>
+      <div>
+        <p class="text-sm text-zinc-500">Quick action</p>
+        <p class="text-sm font-semibold text-brand-600">Create shop user below</p>
+      </div>
+    </article>
+  </section>
+
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-5">
+    <!-- Create form -->
+    <section class="ui-card relative overflow-hidden xl:col-span-2">
+      <div class="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-amber-100/80 blur-2xl"></div>
+      <div class="relative">
+        <div class="flex items-start gap-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm">
+            <svg class="h-6 w-6" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 00-3.375-3.375H9.75A3.375 3.375 0 006.375 7.5m9 0V18a2.25 2.25 0 01-2.25 2.25H8.25A2.25 2.25 0 016 18V7.5"/>
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-lg font-semibold text-zinc-900">New shop owner</h2>
+            <p class="mt-1 text-sm text-zinc-600">Provision a storefront account in seconds.</p>
+          </div>
+        </div>
+
+        <form class="mt-6 space-y-4" [formGroup]="shopUserForm" (ngSubmit)="createShopUser()">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label>
+              <span class="ui-label">Name</span>
+              <input type="text" formControlName="name" autocomplete="given-name" class="ui-input">
+            </label>
+            <label>
+              <span class="ui-label">Surname</span>
+              <input type="text" formControlName="surname" autocomplete="family-name" class="ui-input">
+            </label>
+          </div>
+          <label>
+            <span class="ui-label">Email</span>
+            <input type="email" formControlName="email" autocomplete="email" class="ui-input">
+          </label>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label>
+              <span class="ui-label">Password</span>
+              <input type="password" formControlName="password" autocomplete="new-password" class="ui-input">
+            </label>
+            <label>
+              <span class="ui-label">Repeat password</span>
+              <input type="password" formControlName="repeat_password" autocomplete="new-password" class="ui-input">
+            </label>
+          </div>
+          <label>
+            <span class="ui-label">Mobile phone</span>
+            <input type="tel" formControlName="mobile_phone" autocomplete="tel" class="ui-input">
+          </label>
+
+          <p *ngIf="shopUserForm.touched && shopUserForm.hasError('passwordMismatch')" class="text-sm text-red-600">Passwords do not match.</p>
+          <p *ngIf="createError" class="ui-alert-error">{{ createError }}</p>
+          <p *ngIf="createMessage" class="ui-alert-success">{{ createMessage }}</p>
+
+          <button type="submit" class="ui-btn-primary w-full" [disabled]="isCreating">
+            {{ isCreating ? appUi.ui.admin.users.creatingShopUser : appUi.ui.admin.users.createShopUser }}
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tips panel -->
+    <section class="ui-card bg-gradient-to-br from-zinc-50 to-brand-50/30 xl:col-span-3">
+      <h2 class="text-lg font-semibold text-zinc-900">How it works</h2>
+      <ul class="mt-4 space-y-4">
+        <li class="flex gap-3 rounded-xl bg-white/80 p-4 shadow-sm ring-1 ring-zinc-200/60">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-sm font-bold text-amber-700">1</span>
+          <div>
+            <p class="text-sm font-semibold text-zinc-900">Shop role</p>
+            <p class="mt-0.5 text-sm text-zinc-600">New users get shop access and can manage their store dashboard.</p>
+          </div>
+        </li>
+        <li class="flex gap-3 rounded-xl bg-white/80 p-4 shadow-sm ring-1 ring-zinc-200/60">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sm font-bold text-sky-700">2</span>
+          <div>
+            <p class="text-sm font-semibold text-zinc-900">Protected accounts</p>
+            <p class="mt-0.5 text-sm text-zinc-600">Admins and your own account cannot be deleted from this panel.</p>
+          </div>
+        </li>
+        <li class="flex gap-3 rounded-xl bg-white/80 p-4 shadow-sm ring-1 ring-zinc-200/60">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-sm font-bold text-rose-700">3</span>
+          <div>
+            <p class="text-sm font-semibold text-zinc-900">Permanent delete</p>
+            <p class="mt-0.5 text-sm text-zinc-600">Removed users lose access immediately. Confirm carefully in the modal.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Users table -->
+  <section class="ui-card mt-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-semibold text-zinc-900">Directory</h2>
+        <p class="mt-1 text-sm text-zinc-600">Every account registered on AxioShop.</p>
+      </div>
+      <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">{{ allUsers.length }} users</span>
+    </div>
+
+    <p *ngIf="allUsers.length === 0" class="mt-8 text-center text-sm text-zinc-500">No users on the platform yet.</p>
+
+    <div *ngIf="allUsers.length > 0" class="mt-6 overflow-x-auto">
+      <table class="min-w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-zinc-200 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            <th class="pb-3 pr-4">User</th>
+            <th class="pb-3 pr-4">Contact</th>
+            <th class="pb-3 pr-4">Role</th>
+            <th class="pb-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of allUsers" class="border-b border-zinc-100 transition hover:bg-zinc-50/80 last:border-0">
+            <td class="py-4 pr-4">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-xs font-bold text-white">
+                  {{ getInitials(user) }}
+                </span>
+                <span class="font-medium text-zinc-900">{{ getUserDisplayName(user) }}</span>
+              </div>
+            </td>
+            <td class="py-4 pr-4">
+              <p class="text-zinc-900">{{ user.email }}</p>
+              <p class="text-xs text-zinc-500">{{ user.mobile_phone }}</p>
+            </td>
+            <td class="py-4 pr-4">
+              <span
+                *ngFor="let role of getUserRoles(user)"
+                class="mr-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                [ngClass]="getRoleBadgeClass(role)"
+              >
+                {{ getRoleLabel(role) }}
+              </span>
+            </td>
+            <td class="py-4 text-right">
+              <button
+                *ngIf="canDelete(user)"
+                type="button"
+                class="ui-btn-danger text-xs"
+                (click)="openDeleteModal(user)"
+              >
+                Delete
+              </button>
+              <span *ngIf="!canDelete(user)" class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-500">
+                <svg class="h-3.5 w-3.5" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                </svg>
+                Protected
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ng-container>
+
+<!-- Delete modal -->
+<div
+  *ngIf="userToDelete"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="delete-user-title"
+>
+  <button
+    type="button"
+    class="absolute inset-0 bg-zinc-900/50 backdrop-blur-sm"
+    aria-label="Close dialog"
+    [disabled]="deletingUserId !== null"
+    (click)="closeDeleteModal()"
+  ></button>
+
+  <div class="relative w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-card">
+    <div class="bg-gradient-to-r from-red-50 to-rose-50 px-6 py-4">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-red-600">
+          <svg class="h-5 w-5" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+          </svg>
+        </span>
+        <h2 id="delete-user-title" class="text-lg font-semibold text-zinc-900">Delete user?</h2>
+      </div>
+    </div>
+    <div class="p-6">
+      <p class="text-sm text-zinc-600">
+        You are about to permanently remove
+        <span class="font-semibold text-zinc-900">{{ getUserDisplayName(userToDelete) }}</span>
+        (<span class="font-medium">{{ userToDelete.email }}</span>).
+      </p>
+      <p class="mt-2 text-sm text-red-600">This action cannot be undone.</p>
+
+      <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button type="button" class="ui-btn-secondary w-full sm:w-auto" [disabled]="deletingUserId !== null" (click)="closeDeleteModal()">
+          Cancel
+        </button>
+        <button type="button" class="ui-btn-danger w-full sm:w-auto" [disabled]="deletingUserId !== null" (click)="confirmDelete()">
+          {{ deletingUserId !== null ? 'Deleting...' : 'Delete user' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

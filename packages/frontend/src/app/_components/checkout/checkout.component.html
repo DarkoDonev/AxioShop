@@ -1,0 +1,61 @@
+<nav class="shop-breadcrumb">
+  <a routerLink="/">{{ l.store.breadcrumbHome }}</a>
+  <span>/</span>
+  <a routerLink="/cart">{{ l.cart.breadcrumb }}</a>
+  <span>/</span>
+  <span class="text-zinc-900">{{ l.checkout.breadcrumb }}</span>
+</nav>
+
+<h1 class="shop-section-title">{{ l.checkout.title }}</h1>
+<p class="shop-section-sub mb-8">{{ l.checkout.subtitle }}</p>
+
+<p *ngIf="error" class="ui-alert-error mb-6">{{ error }}</p>
+
+<div class="grid gap-10 lg:grid-cols-12">
+  <form class="lg:col-span-7" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="rounded-2xl border border-zinc-200 p-6 sm:p-8">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900">{{ l.checkout.contactTitle }}</h2>
+      <div class="mt-6 space-y-5">
+        <div>
+          <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="customerName">{{ l.checkout.fullName }}</label>
+          <input id="customerName" class="shop-input" formControlName="customer_name" />
+        </div>
+        <div>
+          <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="customerEmail">{{ l.checkout.email }}</label>
+          <input id="customerEmail" type="email" class="shop-input" formControlName="customer_email" />
+        </div>
+        <div>
+          <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="customerPhone">{{ l.checkout.phone }}</label>
+          <input id="customerPhone" class="shop-input" formControlName="customer_phone" />
+        </div>
+      </div>
+    </div>
+    <button type="submit" class="shop-btn-primary mt-6 w-full sm:w-auto sm:min-w-[280px]" [disabled]="isSubmitting">
+      {{ isSubmitting ? l.checkout.processing : l.checkout.placeOrder }}
+    </button>
+  </form>
+
+  <aside class="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900">{{ l.checkout.yourOrder }}</h2>
+    <ul class="mt-6 max-h-64 space-y-4 overflow-y-auto">
+      <li *ngFor="let line of lines" class="flex justify-between gap-3 text-sm">
+        <span class="text-zinc-600">{{ line.product.name }} × {{ line.quantity }}</span>
+        <span class="shrink-0 font-medium text-zinc-900">{{ formatPrice(lineTotal(line)) }}</span>
+      </li>
+    </ul>
+    <div class="mt-6 space-y-2 border-t border-zinc-200 pt-6 text-sm">
+      <div class="flex justify-between text-zinc-600">
+        <span>{{ l.cart.subtotal }}</span>
+        <span>{{ formatPrice(subtotal) }}</span>
+      </div>
+      <div class="flex justify-between text-zinc-600">
+        <span>{{ l.cart.delivery }}</span>
+        <span [class.text-accent-600]="isFreeDelivery">{{ isFreeDelivery ? l.cart.deliveryFree : formatPrice(deliveryFee) }}</span>
+      </div>
+    </div>
+    <div class="mt-4 flex justify-between border-t border-zinc-200 pt-4 text-lg font-bold">
+      <span>{{ l.cart.total }}</span>
+      <span>{{ formatPrice(total) }}</span>
+    </div>
+  </aside>
+</div>

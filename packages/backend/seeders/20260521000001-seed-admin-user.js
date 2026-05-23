@@ -7,7 +7,7 @@ const adminUser = {
     name: 'Admin',
     surname: 'AxioShop',
     active: true,
-    email: 'admin@axios.com',
+    email: 'darko.donev@vista-point.io',
     mobile_phone: '+38900000000',
 };
 

@@ -18,6 +18,8 @@
     "migrate": "npx sequelize-cli db:migrate",
     "seed": "npx sequelize-cli db:seed:all",
     "seed-undo": "npx sequelize-cli db:seed:undo:all",
+    "seed-catalog": "NODE_ENV=development ts-node src/scripts/seed-catalog.ts",
+    "seed-catalog-win": "ts-node src/scripts/seed-catalog.ts",
     "remove-duplicates": "node --inspect=5858 -r ts-node/register src/scripts/RemoveDuplicateInstitutionFunctions.ts",
     "build": "tsc --build"
   },

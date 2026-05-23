@@ -1,51 +1,60 @@
-<section class="register-page">
-  <form class="register-form" [formGroup]="registrationForm" (ngSubmit)="registerCustomer()">
-    <div class="register-form__header">
-      <p class="register-form__eyebrow">Customer Registration</p>
-      <h1>Create Account</h1>
+<div class="mx-auto flex min-h-[60vh] max-w-lg items-center justify-center py-8">
+  <form class="ui-card w-full" [formGroup]="registrationForm" (ngSubmit)="registerCustomer()">
+    <div class="mb-6">
+      <p class="ui-eyebrow">{{ appUi.ui.auth.register.eyebrow }}</p>
+      <h1 class="ui-title mt-1">{{ appUi.ui.auth.register.title }}</h1>
     </div>
 
-    <label class="register-form__field">
-      <span>Name</span>
-      <input type="text" formControlName="name" autocomplete="given-name">
-    </label>
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label>
+          <span class="ui-label">{{ appUi.ui.common.name }}</span>
+          <input type="text" formControlName="name" autocomplete="given-name" class="ui-input">
+        </label>
+        <label>
+          <span class="ui-label">{{ appUi.ui.common.surname }}</span>
+          <input type="text" formControlName="surname" autocomplete="family-name" class="ui-input">
+        </label>
+      </div>
 
-    <label class="register-form__field">
-      <span>Surname</span>
-      <input type="text" formControlName="surname" autocomplete="family-name">
-    </label>
+      <label>
+        <span class="ui-label">{{ appUi.ui.common.email }}</span>
+        <input type="email" formControlName="email" autocomplete="email" class="ui-input">
+      </label>
 
-    <label class="register-form__field">
-      <span>Email</span>
-      <input type="email" formControlName="email" autocomplete="email">
-    </label>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label>
+          <span class="ui-label">{{ appUi.ui.common.password }}</span>
+          <input type="password" formControlName="password" autocomplete="new-password" class="ui-input">
+        </label>
+        <label>
+          <span class="ui-label">{{ appUi.ui.common.repeatPassword }}</span>
+          <input type="password" formControlName="repeat_password" autocomplete="new-password" class="ui-input">
+        </label>
+      </div>
 
-    <label class="register-form__field">
-      <span>Password</span>
-      <input type="password" formControlName="password" autocomplete="new-password">
-    </label>
+      <label>
+        <span class="ui-label">{{ appUi.ui.common.phone }}</span>
+        <input type="tel" formControlName="mobile_phone" autocomplete="tel" class="ui-input">
+      </label>
+    </div>
 
-    <label class="register-form__field">
-      <span>Repeat Password</span>
-      <input type="password" formControlName="repeat_password" autocomplete="new-password">
-    </label>
-
-    <label class="register-form__field">
-      <span>Mobile Phone</span>
-      <input type="tel" formControlName="mobile_phone" autocomplete="tel">
-    </label>
-
-    <p class="register-form__error" *ngIf="registrationForm.touched && registrationForm.hasError('passwordMismatch')">
-      Passwords do not match.
+    <p *ngIf="registrationForm.touched && registrationForm.hasError('passwordMismatch')" class="mt-4 text-sm text-red-600">
+      {{ appUi.ui.auth.register.passwordMismatch }}
     </p>
-    <p class="register-form__error" *ngIf="registrationForm.touched && registrationForm.invalid">
-      Enter valid customer registration details.
+    <p *ngIf="registrationForm.touched && registrationForm.invalid && !registrationForm.hasError('passwordMismatch')" class="mt-4 text-sm text-red-600">
+      {{ appUi.ui.auth.register.invalid }}
     </p>
-    <p class="register-form__error" *ngIf="registrationError">{{ registrationError }}</p>
-    <p class="register-form__success" *ngIf="registrationMessage">{{ registrationMessage }}</p>
+    <p *ngIf="registrationError" class="ui-alert-error mt-4">{{ registrationError }}</p>
+    <p *ngIf="registrationMessage" class="ui-alert-success mt-4">{{ registrationMessage }}</p>
 
-    <button class="register-form__submit" type="submit" [disabled]="isRegistering">
-      {{ isRegistering ? 'Creating Account...' : 'Register' }}
+    <button type="submit" class="ui-btn-primary mt-6 w-full" [disabled]="isRegistering">
+      {{ isRegistering ? appUi.ui.auth.register.submitting : appUi.ui.auth.register.submit }}
     </button>
+
+    <p class="mt-4 text-center text-sm text-zinc-600">
+      {{ appUi.ui.auth.register.hasAccount }}
+      <a routerLink="/login" class="font-semibold text-brand-600 hover:text-brand-700">{{ appUi.ui.auth.register.loginLink }}</a>
+    </p>
   </form>
-</section>
+</div>

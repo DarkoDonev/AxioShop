@@ -1,0 +1,21 @@
+import {StoreLocale} from '../data/store-locale';
+import {StoreDeliverySettings} from '../data/store-delivery';
+import {StorefrontLabels} from '../data/storefront-labels';
+
+export type UpdateStorefrontLabelsBody = Partial<StorefrontLabels>;
+
+export type StorefrontLabelsResponse = StorefrontLabels;
+
+export interface StorefrontSettingsResponse {
+    labels: StorefrontLabels;
+    locale: StoreLocale;
+    delivery: StoreDeliverySettings;
+}
+
+export interface UpdateStorefrontSettingsBody {
+    locale?: StoreLocale;
+    labels?: Partial<StorefrontLabels>;
+    delivery?: Partial<StoreDeliverySettings>;
+    /** When true with a locale change, replace stored label overrides with the locale preset. */
+    applyLocalePreset?: boolean;
+}

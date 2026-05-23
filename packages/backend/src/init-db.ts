@@ -19,7 +19,7 @@ const createInitAdminAccount = async () => {
         name: 'Admin',
         surname: 'AxioShop',
         active: true,
-        email: 'admin@axios.com',
+        email: 'darko.donev@vista-point.io',
         password: await encryptPassword('Axios123'),
         mobile_phone: '+38900000000',
     };

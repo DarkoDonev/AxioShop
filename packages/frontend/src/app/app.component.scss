@@ -68,6 +68,14 @@
   min-height: calc(100vh - 4.5rem);
 }
 
+.admin-layout .app-main {
+  min-height: calc(100vh - 4.5rem);
+}
+
+.navbar--admin {
+  border-bottom-color: #e2e8f0;
+}
+
 @media (max-width: 720px) {
   .navbar {
     flex-wrap: wrap;

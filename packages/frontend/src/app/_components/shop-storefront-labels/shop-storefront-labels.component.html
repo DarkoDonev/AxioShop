@@ -1,0 +1,184 @@
+<p *ngIf="isLoading" class="text-sm text-zinc-500">{{ appUi.ui.shop.storefrontLabels.loading }}</p>
+
+<ng-container *ngIf="!isLoading && labelsForm">
+  <section class="rounded-2xl border border-brand-200 bg-brand-50/40 p-5">
+    <h3 class="text-base font-semibold text-zinc-900">{{ appUi.ui.shop.storefrontLabels.languageTitle }}</h3>
+    <p class="mt-1 text-sm text-zinc-600">{{ appUi.ui.shop.storefrontLabels.languageSubtitle }}</p>
+    <div class="mt-4 flex flex-wrap items-end gap-3">
+      <label class="block min-w-[14rem] flex-1">
+        <span class="ui-label">{{ appUi.ui.shop.storefrontLabels.customerLanguage }}</span>
+        <select class="ui-input mt-1" [(ngModel)]="selectedLocale" [ngModelOptions]="{standalone: true}">
+          <option *ngFor="let opt of localeOptions" [value]="opt.code">{{ opt.label }}</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        class="ui-btn-primary"
+        [disabled]="isSavingLocale || selectedLocale === labelsService.locale"
+        (click)="applyLanguage()"
+      >
+        {{ isSavingLocale ? appUi.ui.shop.storefrontLabels.applying : appUi.ui.shop.storefrontLabels.applyLanguage }}
+      </button>
+    </div>
+  </section>
+
+  <p class="mt-6 text-sm text-zinc-600">{{ appUi.ui.shop.storefrontLabels.customizeIntro }}</p>
+
+  <form class="mt-6 space-y-8" [formGroup]="labelsForm" (ngSubmit)="save()">
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="brand">
+      <h3 class="text-base font-semibold text-zinc-900">Brand &amp; promo bar</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="ui-label">Store name (header)</span><input class="ui-input mt-1" formControlName="siteName" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">Top promo bar</span><input class="ui-input mt-1" formControlName="promoBar" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="nav">
+      <h3 class="text-base font-semibold text-zinc-900">Navigation</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="block"><span class="ui-label">Home</span><input class="ui-input mt-1" formControlName="home" /></label>
+        <label class="block"><span class="ui-label">Shop</span><input class="ui-input mt-1" formControlName="shop" /></label>
+        <label class="block"><span class="ui-label">Shop all</span><input class="ui-input mt-1" formControlName="shopAll" /></label>
+        <label class="block"><span class="ui-label">Sign in</span><input class="ui-input mt-1" formControlName="signIn" /></label>
+        <label class="block"><span class="ui-label">Register</span><input class="ui-input mt-1" formControlName="register" /></label>
+        <label class="block"><span class="ui-label">Account</span><input class="ui-input mt-1" formControlName="account" /></label>
+        <label class="block"><span class="ui-label">Sign out</span><input class="ui-input mt-1" formControlName="signOut" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="hero">
+      <h3 class="text-base font-semibold text-zinc-900">Homepage hero</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="ui-label">Eyebrow</span><input class="ui-input mt-1" formControlName="eyebrow" /></label>
+        <label class="block"><span class="ui-label">Primary button</span><input class="ui-input mt-1" formControlName="ctaPrimary" /></label>
+        <label class="block"><span class="ui-label">Secondary button</span><input class="ui-input mt-1" formControlName="ctaSecondary" /></label>
+        <label class="block"><span class="ui-label">Trending badge</span><input class="ui-input mt-1" formControlName="trendingBadge" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">Subtitle</span><textarea class="ui-input mt-1 min-h-[72px]" formControlName="subtitle"></textarea></label>
+        <label class="block sm:col-span-2"><span class="ui-label">No hero image fallback</span><input class="ui-input mt-1" formControlName="featuredFallback" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formArrayName="trust">
+      <h3 class="text-base font-semibold text-zinc-900">Trust badges (homepage)</h3>
+      <div class="mt-4 space-y-4">
+        <div *ngFor="let trust of trustControls; let i = index" class="grid gap-4 rounded-xl bg-zinc-50 p-4 sm:grid-cols-2" [formGroupName]="i">
+          <label class="block"><span class="ui-label">Title {{ i + 1 }}</span><input class="ui-input mt-1" formControlName="title" /></label>
+          <label class="block"><span class="ui-label">Text {{ i + 1 }}</span><input class="ui-input mt-1" formControlName="text" /></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="sections">
+      <h3 class="text-base font-semibold text-zinc-900">Homepage sections</h3>
+      <div class="mt-4 space-y-6">
+        <div formGroupName="categories" class="grid gap-3 sm:grid-cols-2">
+          <p class="sm:col-span-2 text-sm font-medium text-zinc-700">Categories</p>
+          <label class="block"><span class="ui-label">Eyebrow</span><input class="ui-input mt-1" formControlName="eyebrow" /></label>
+          <label class="block"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+          <label class="block"><span class="ui-label">View all link</span><input class="ui-input mt-1" formControlName="viewAll" /></label>
+          <label class="block"><span class="ui-label">Items suffix</span><input class="ui-input mt-1" formControlName="itemsSuffix" /></label>
+          <label class="block sm:col-span-2"><span class="ui-label">Category link text</span><input class="ui-input mt-1" formControlName="shopCategoryLink" /></label>
+        </div>
+        <div formGroupName="featured" class="grid gap-3 sm:grid-cols-2">
+          <p class="sm:col-span-2 text-sm font-medium text-zinc-700">Featured products</p>
+          <label class="block"><span class="ui-label">Eyebrow</span><input class="ui-input mt-1" formControlName="eyebrow" /></label>
+          <label class="block"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+          <label class="block"><span class="ui-label">Subtitle</span><input class="ui-input mt-1" formControlName="subtitle" /></label>
+          <label class="block"><span class="ui-label">Shop all button</span><input class="ui-input mt-1" formControlName="shopAll" /></label>
+          <label class="block"><span class="ui-label">Product badge</span><input class="ui-input mt-1" formControlName="badge" /></label>
+          <label class="block sm:col-span-2"><span class="ui-label">Empty state</span><input class="ui-input mt-1" formControlName="empty" /></label>
+        </div>
+        <div formGroupName="promo" class="grid gap-3 sm:grid-cols-2">
+          <p class="sm:col-span-2 text-sm font-medium text-zinc-700">Promo banner</p>
+          <label class="block"><span class="ui-label">Eyebrow</span><input class="ui-input mt-1" formControlName="eyebrow" /></label>
+          <label class="block"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+          <label class="block"><span class="ui-label">Subtitle</span><input class="ui-input mt-1" formControlName="subtitle" /></label>
+          <label class="block"><span class="ui-label">Button</span><input class="ui-input mt-1" formControlName="cta" /></label>
+        </div>
+        <div formGroupName="newArrivals" class="grid gap-3 sm:grid-cols-2">
+          <p class="sm:col-span-2 text-sm font-medium text-zinc-700">New arrivals</p>
+          <label class="block"><span class="ui-label">Eyebrow</span><input class="ui-input mt-1" formControlName="eyebrow" /></label>
+          <label class="block"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="product">
+      <h3 class="text-base font-semibold text-zinc-900">Product cards &amp; detail</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <label class="block"><span class="ui-label">Add to bag</span><input class="ui-input mt-1" formControlName="addToBag" /></label>
+        <label class="block"><span class="ui-label">Sale badge</span><input class="ui-input mt-1" formControlName="saleBadge" /></label>
+        <label class="block"><span class="ui-label">Popular badge</span><input class="ui-input mt-1" formControlName="popularBadge" /></label>
+        <label class="block"><span class="ui-label">New badge</span><input class="ui-input mt-1" formControlName="newBadge" /></label>
+        <label class="block"><span class="ui-label">Featured badge</span><input class="ui-input mt-1" formControlName="featuredBadge" /></label>
+        <label class="block"><span class="ui-label">No image</span><input class="ui-input mt-1" formControlName="noImage" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">In stock</span><input class="ui-input mt-1" formControlName="inStock" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">Free delivery</span><input class="ui-input mt-1" formControlName="freeDelivery" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">Back to shop</span><input class="ui-input mt-1" formControlName="backToShop" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="store">
+      <h3 class="text-base font-semibold text-zinc-900">Shop catalog page</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="ui-label">Breadcrumb: Home</span><input class="ui-input mt-1" formControlName="breadcrumbHome" /></label>
+        <label class="block"><span class="ui-label">Breadcrumb: Shop</span><input class="ui-input mt-1" formControlName="breadcrumbShop" /></label>
+        <label class="block"><span class="ui-label">All products</span><input class="ui-input mt-1" formControlName="allProducts" /></label>
+        <label class="block"><span class="ui-label">Categories sidebar</span><input class="ui-input mt-1" formControlName="categories" /></label>
+        <label class="block"><span class="ui-label">Product count suffix</span><input class="ui-input mt-1" formControlName="productCountSuffix" /></label>
+        <label class="block"><span class="ui-label">No products message</span><input class="ui-input mt-1" formControlName="noProducts" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="cart">
+      <h3 class="text-base font-semibold text-zinc-900">Shopping bag</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="ui-label">Page title</span><input class="ui-input mt-1" formControlName="title" /></label>
+        <label class="block"><span class="ui-label">Checkout button</span><input class="ui-input mt-1" formControlName="checkout" /></label>
+        <label class="block"><span class="ui-label">Empty title</span><input class="ui-input mt-1" formControlName="emptyTitle" /></label>
+        <label class="block"><span class="ui-label">Empty text</span><input class="ui-input mt-1" formControlName="emptyText" /></label>
+        <label class="block"><span class="ui-label">Added modal title</span><input class="ui-input mt-1" formControlName="addedModalTitle" /></label>
+        <label class="block"><span class="ui-label">Added modal subtitle</span><input class="ui-input mt-1" formControlName="addedModalSubtitle" /></label>
+        <label class="block"><span class="ui-label">View bag button</span><input class="ui-input mt-1" formControlName="viewBag" /></label>
+        <label class="block"><span class="ui-label">Go to checkout button</span><input class="ui-input mt-1" formControlName="goToCheckout" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="checkout">
+      <h3 class="text-base font-semibold text-zinc-900">Checkout</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+        <label class="block"><span class="ui-label">Place order button</span><input class="ui-input mt-1" formControlName="placeOrder" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">Subtitle</span><input class="ui-input mt-1" formControlName="subtitle" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="orderConfirmation">
+      <h3 class="text-base font-semibold text-zinc-900">Order confirmation</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">Message</span><input class="ui-input mt-1" formControlName="message" /></label>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="footer">
+      <h3 class="text-base font-semibold text-zinc-900">Footer</h3>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block sm:col-span-2"><span class="ui-label">Tagline</span><textarea class="ui-input mt-1 min-h-[72px]" formControlName="tagline"></textarea></label>
+        <label class="block"><span class="ui-label">Shop column title</span><input class="ui-input mt-1" formControlName="shopColumn" /></label>
+        <label class="block"><span class="ui-label">Account column title</span><input class="ui-input mt-1" formControlName="accountColumn" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">Copyright suffix</span><input class="ui-input mt-1" formControlName="copyrightSuffix" /></label>
+      </div>
+    </section>
+
+    <p *ngIf="error" class="ui-alert-error">{{ error }}</p>
+    <p *ngIf="message" class="ui-alert-success">{{ message }}</p>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" class="ui-btn-primary" [disabled]="isSaving">
+        {{ isSaving ? appUi.ui.shop.storefrontLabels.saving : appUi.ui.shop.storefrontLabels.save }}
+      </button>
+      <button type="button" class="ui-btn-secondary" (click)="resetToDefaults()">{{ appUi.ui.shop.storefrontLabels.reset }}</button>
+    </div>
+  </form>
+</ng-container>

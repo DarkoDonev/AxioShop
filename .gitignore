@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Uploaded product images
+packages/backend/uploads/
+
 # Build output
 dist/
 build/
