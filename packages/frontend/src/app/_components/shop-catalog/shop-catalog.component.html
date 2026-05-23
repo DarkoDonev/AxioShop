@@ -1,7 +1,7 @@
 <section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800 via-slate-700 to-brand-700 px-6 py-8 text-white shadow-card sm:px-8">
-  <p class="ui-eyebrow text-white/70">Catalog</p>
-  <h1 class="ui-title mt-2 text-white">Categories &amp; products</h1>
-  <p class="ui-subtitle mt-2 text-white/85">Organize your inventory by category and manage pricing, discounts, and photos.</p>
+  <p class="ui-eyebrow text-white/70">{{ c.eyebrow }}</p>
+  <h1 class="ui-title mt-2 text-white">{{ c.title }}</h1>
+  <p class="ui-subtitle mt-2 text-white/85">{{ c.subtitle }}</p>
 </section>
 
 <p *ngIf="error" class="ui-alert-error mb-4">{{ error }}</p>
@@ -10,8 +10,8 @@
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
   <aside class="ui-card lg:col-span-4">
     <div class="flex items-center justify-between gap-3">
-      <h2 class="text-lg font-semibold text-zinc-900">Categories</h2>
-      <button type="button" class="ui-btn-primary px-3 py-2 text-sm" (click)="openCategoryModal()">Add</button>
+      <h2 class="text-lg font-semibold text-zinc-900">{{ c.categories }}</h2>
+      <button type="button" class="ui-btn-primary px-3 py-2 text-sm" (click)="openCategoryModal()">{{ common.add }}</button>
     </div>
 
     <div *ngIf="isLoading" class="mt-4 space-y-2">
@@ -31,15 +31,15 @@
         >
           <span class="font-medium">{{ category.name }}</span>
           <span class="rounded-full px-2 py-0.5 text-xs" [class.bg-emerald-100]="category.active" [class.text-emerald-800]="category.active" [class.bg-zinc-200]="!category.active" [class.text-zinc-600]="!category.active">
-            {{ category.active ? 'Active' : 'Inactive' }}
+            {{ category.active ? common.active : common.inactive }}
           </span>
         </button>
         <div *ngIf="selectedCategoryId === category.id" class="mt-1 flex gap-2 px-3 pb-2">
-          <button type="button" class="ui-btn-ghost px-2 py-1 text-xs" (click)="openCategoryModal(category); $event.stopPropagation()">Edit</button>
-          <button type="button" class="ui-btn-ghost px-2 py-1 text-xs text-red-600" (click)="openDeleteCategoryModal(category, $event)">Delete</button>
+          <button type="button" class="ui-btn-ghost px-2 py-1 text-xs" (click)="openCategoryModal(category); $event.stopPropagation()">{{ common.edit }}</button>
+          <button type="button" class="ui-btn-ghost px-2 py-1 text-xs text-red-600" (click)="openDeleteCategoryModal(category, $event)">{{ common.delete }}</button>
         </div>
       </li>
-      <li *ngIf="!categories.length" class="px-3 py-4 text-sm text-zinc-500">No categories yet. Add your first category.</li>
+      <li *ngIf="!categories.length" class="px-3 py-4 text-sm text-zinc-500">{{ c.noCategories }}</li>
     </ul>
   </aside>
 
@@ -47,11 +47,11 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-lg font-semibold text-zinc-900">
-          {{ selectedCategory?.name || 'Products' }}
+          {{ selectedCategory?.name || c.products }}
         </h2>
-        <p class="text-sm text-zinc-500">Manage products in the selected category.</p>
+        <p class="text-sm text-zinc-500">{{ c.manageInCategory }}</p>
       </div>
-      <button type="button" class="ui-btn-primary px-3 py-2 text-sm" [disabled]="!selectedCategoryId" (click)="openProductModal()">Add product</button>
+      <button type="button" class="ui-btn-primary px-3 py-2 text-sm" [disabled]="!selectedCategoryId" (click)="openProductModal()">{{ c.addProduct }}</button>
     </div>
 
     <div *ngIf="isLoading" class="mt-6 space-y-3">
@@ -59,11 +59,11 @@
     </div>
 
     <div *ngIf="!isLoading && !selectedCategoryId" class="mt-8 text-center text-sm text-zinc-500">
-      Select a category to view products.
+      {{ c.selectCategory }}
     </div>
 
     <div *ngIf="!isLoading && selectedCategoryId && !products.length" class="mt-8 text-center text-sm text-zinc-500">
-      No products in this category yet.
+      {{ c.noProducts }}
     </div>
 
     <div *ngIf="!isLoading && products.length" class="mt-6 overflow-hidden rounded-2xl border border-zinc-200">
@@ -71,9 +71,9 @@
         <table class="min-w-full text-left text-sm">
           <thead class="border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <tr>
-              <th class="px-5 py-3">Product</th>
-              <th class="px-5 py-3">Price</th>
-              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3">{{ common.product }}</th>
+              <th class="px-5 py-3">{{ common.price }}</th>
+              <th class="px-5 py-3">{{ common.status }}</th>
               <th class="px-5 py-3"></th>
             </tr>
           </thead>
@@ -101,11 +101,11 @@
               </td>
               <td class="px-5 py-4">
                 <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" [class.bg-emerald-100]="product.active" [class.text-emerald-800]="product.active" [class.bg-zinc-200]="!product.active" [class.text-zinc-600]="!product.active">
-                  {{ product.active ? 'Active' : 'Inactive' }}
+                  {{ product.active ? common.active : common.inactive }}
                 </span>
               </td>
               <td class="px-5 py-4 text-right">
-                <button type="button" class="ui-btn-secondary px-3 py-1.5 text-sm" (click)="viewProduct(product, $event)">Details</button>
+                <button type="button" class="ui-btn-secondary px-3 py-1.5 text-sm" (click)="viewProduct(product, $event)">{{ common.details }}</button>
               </td>
             </tr>
           </tbody>
@@ -118,19 +118,19 @@
 <!-- Category modal -->
 <div *ngIf="showCategoryModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="closeCategoryModal()">
   <div class="ui-card w-full max-w-md" (click)="$event.stopPropagation()">
-    <h3 class="text-lg font-semibold text-zinc-900">{{ editingCategory ? 'Edit category' : 'Add category' }}</h3>
+    <h3 class="text-lg font-semibold text-zinc-900">{{ editingCategory ? c.editCategory : c.categories }}</h3>
     <form class="mt-4 space-y-4" [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
       <div>
-        <label class="ui-label" for="categoryName">Name</label>
+        <label class="ui-label" for="categoryName">{{ common.name }}</label>
         <input id="categoryName" class="ui-input mt-1" formControlName="name" />
       </div>
       <label class="flex items-center gap-2 text-sm text-zinc-700">
         <input type="checkbox" formControlName="active" class="rounded border-zinc-300" />
-        Active
+        {{ common.active }}
       </label>
       <div class="flex justify-end gap-2">
-        <button type="button" class="ui-btn-secondary" (click)="closeCategoryModal()">Cancel</button>
-        <button type="submit" class="ui-btn-primary">Save</button>
+        <button type="button" class="ui-btn-secondary" (click)="closeCategoryModal()">{{ common.cancel }}</button>
+        <button type="submit" class="ui-btn-primary">{{ common.save }}</button>
       </div>
     </form>
   </div>
@@ -139,39 +139,39 @@
 <!-- Product modal -->
 <div *ngIf="showProductModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="closeProductModal()">
   <div class="ui-card max-h-[90vh] w-full max-w-lg overflow-y-auto" (click)="$event.stopPropagation()">
-    <h3 class="text-lg font-semibold text-zinc-900">Add product</h3>
+    <h3 class="text-lg font-semibold text-zinc-900">{{ c.addProductTitle }}</h3>
     <form class="mt-4 space-y-4" [formGroup]="productForm" (ngSubmit)="saveProduct()">
       <div>
-        <label class="ui-label" for="productName">Name</label>
+        <label class="ui-label" for="productName">{{ common.name }}</label>
         <input id="productName" class="ui-input mt-1" formControlName="name" />
       </div>
       <div>
-        <label class="ui-label" for="productDescription">Description</label>
+        <label class="ui-label" for="productDescription">{{ c.description }}</label>
         <textarea id="productDescription" class="ui-input mt-1 min-h-[80px]" formControlName="description"></textarea>
       </div>
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="ui-label" for="productPrice">Price ($)</label>
+          <label class="ui-label" for="productPrice">{{ c.priceLabel }}</label>
           <input id="productPrice" type="number" min="0" step="0.01" class="ui-input mt-1" formControlName="price" />
         </div>
         <div>
-          <label class="ui-label" for="productDiscount">Discount price ($)</label>
+          <label class="ui-label" for="productDiscount">{{ c.discountLabel }}</label>
           <input id="productDiscount" type="number" min="0" step="0.01" class="ui-input mt-1" formControlName="discount_price" />
           <p *ngIf="discountPercentHint" class="mt-1 text-xs text-emerald-600">{{ discountPercentHint }}</p>
         </div>
       </div>
       <div>
-        <label class="ui-label" for="productImage">Photo</label>
+        <label class="ui-label" for="productImage">{{ c.photo }}</label>
         <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-sm" (change)="onImageSelected($event)" />
-        <img *ngIf="imagePreviewUrl" [src]="imagePreviewUrl" alt="Preview" class="mt-3 h-32 w-full rounded-xl object-cover" />
+        <img *ngIf="imagePreviewUrl" [src]="imagePreviewUrl" [alt]="c.preview" class="mt-3 h-32 w-full rounded-xl object-cover" />
       </div>
       <label class="flex items-center gap-2 text-sm text-zinc-700">
         <input type="checkbox" formControlName="active" class="rounded border-zinc-300" />
-        Active
+        {{ common.active }}
       </label>
       <div class="flex justify-end gap-2">
-        <button type="button" class="ui-btn-secondary" (click)="closeProductModal()">Cancel</button>
-        <button type="submit" class="ui-btn-primary">Save</button>
+        <button type="button" class="ui-btn-secondary" (click)="closeProductModal()">{{ common.cancel }}</button>
+        <button type="submit" class="ui-btn-primary">{{ common.save }}</button>
       </div>
     </form>
   </div>
@@ -201,24 +201,24 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
           </svg>
         </span>
-        <h2 id="delete-category-title" class="text-lg font-semibold text-zinc-900">Delete category?</h2>
+        <h2 id="delete-category-title" class="text-lg font-semibold text-zinc-900">{{ c.deleteCategoryTitle }}</h2>
       </div>
     </div>
     <div class="p-6">
       <p class="text-sm text-zinc-600">
-        You are about to permanently remove
+        {{ c.deleteCategoryBody }}
         <span class="font-semibold text-zinc-900">{{ categoryToDelete.name }}</span>.
       </p>
       <p class="mt-2 text-sm text-red-600">
-        All {{ products.length }} product{{ products.length === 1 ? '' : 's' }} in this category will also be permanently deleted.
+        {{ c.deleteCategoryProducts }}
       </p>
 
       <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button type="button" class="ui-btn-secondary w-full sm:w-auto" [disabled]="isDeletingCategory" (click)="closeDeleteCategoryModal()">
-          Cancel
+          {{ common.cancel }}
         </button>
         <button type="button" class="ui-btn-danger w-full sm:w-auto" [disabled]="isDeletingCategory" (click)="confirmDeleteCategory()">
-          {{ isDeletingCategory ? 'Deleting...' : 'Delete category' }}
+          {{ isDeletingCategory ? common.deleting : c.deleteCategoryConfirm }}
         </button>
       </div>
     </div>

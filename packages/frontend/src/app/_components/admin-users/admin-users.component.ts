@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {forkJoin} from 'rxjs';
+import {AppUiService} from '../../_services/app-ui.service';
 import {AdminService} from '../../_services/admin.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 import {AdminStatsResponse} from '@shared/api/AdminController-types';
@@ -36,6 +37,7 @@ export class AdminUsersComponent implements OnInit {
   constructor(
     private adminService: AdminService,
     private tokenStorage: TokenStorageService,
+    readonly appUi: AppUiService,
   ) {
   }
 
@@ -66,7 +68,7 @@ export class AdminUsersComponent implements OnInit {
         this.isLoading = false;
       },
       error: err => {
-        this.loadError = err?.error?.message || 'Failed to load users.';
+        this.loadError = err?.error?.message || this.appUi.ui.admin.users.loadFailed;
         this.isLoading = false;
       },
     });
@@ -92,7 +94,7 @@ export class AdminUsersComponent implements OnInit {
         this.loadPage();
       },
       error: err => {
-        this.createError = err?.error?.message || 'Failed to create shop user.';
+        this.createError = err?.error?.message || this.appUi.ui.admin.users.createFailed;
         this.isCreating = false;
       },
     });
@@ -127,7 +129,7 @@ export class AdminUsersComponent implements OnInit {
         this.loadPage();
       },
       error: err => {
-        this.deleteError = err?.error?.message || 'Failed to delete user.';
+        this.deleteError = err?.error?.message || this.appUi.ui.admin.users.deleteFailed;
         this.deletingUserId = null;
       },
     });

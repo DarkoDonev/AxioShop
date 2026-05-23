@@ -1,5 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {AppUiService} from '../../_services/app-ui.service';
 import {AdminService} from '../../_services/admin.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 import {IUser} from '@shared/db-models/IUser';
@@ -19,12 +20,6 @@ export class AdminSettingsComponent implements OnInit {
   passwordError = '';
   passwordMessage = '';
 
-  securityTips = [
-    {title: 'Strong passwords', text: 'Use at least 8 characters with a mix of letters and numbers.'},
-    {title: 'Unique email', text: 'Your login email must be unique across all platform users.'},
-    {title: 'Stay secure', text: 'Change your password if you suspect unauthorized access.'},
-  ];
-
   profileForm = new FormGroup({
     name: new FormControl('', {nonNullable: true, validators: [Validators.required]}),
     surname: new FormControl('', {nonNullable: true, validators: [Validators.required]}),
@@ -41,7 +36,12 @@ export class AdminSettingsComponent implements OnInit {
   constructor(
     private adminService: AdminService,
     private tokenStorage: TokenStorageService,
+    readonly appUi: AppUiService,
   ) {
+  }
+
+  get securityTips() {
+    return this.appUi.ui.admin.settings.tips;
   }
 
   ngOnInit(): void {
@@ -77,7 +77,7 @@ export class AdminSettingsComponent implements OnInit {
         this.isLoadingProfile = false;
       },
       error: err => {
-        this.profileError = err?.error?.message || 'Failed to load profile.';
+        this.profileError = err?.error?.message || this.appUi.ui.admin.settings.loadFailed;
         this.isLoadingProfile = false;
       },
     });
@@ -106,7 +106,7 @@ export class AdminSettingsComponent implements OnInit {
         this.isSavingProfile = false;
       },
       error: err => {
-        this.profileError = err?.error?.message || 'Failed to update profile.';
+        this.profileError = err?.error?.message || this.appUi.ui.admin.settings.updateFailed;
         this.isSavingProfile = false;
       },
     });
@@ -131,7 +131,7 @@ export class AdminSettingsComponent implements OnInit {
         this.isSavingPassword = false;
       },
       error: err => {
-        this.passwordError = err?.error?.message || 'Failed to change password.';
+        this.passwordError = err?.error?.message || this.appUi.ui.admin.settings.passwordFailed;
         this.isSavingPassword = false;
       },
     });

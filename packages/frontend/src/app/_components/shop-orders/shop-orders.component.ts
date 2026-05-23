@@ -1,5 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {Router} from '@angular/router';
+import {AppUiService} from '../../_services/app-ui.service';
 import {ShopService} from '../../_services/shop.service';
 import {OrderListItem} from '@shared/api/ShopController-types';
 import {OrderStatus} from '@shared/db-models/IOrder';
@@ -16,6 +17,7 @@ export class ShopOrdersComponent implements OnInit {
   constructor(
     private shopService: ShopService,
     private router: Router,
+    readonly appUi: AppUiService,
   ) {
   }
 
@@ -32,7 +34,7 @@ export class ShopOrdersComponent implements OnInit {
         this.isLoading = false;
       },
       error: err => {
-        this.error = err?.error?.message || 'Failed to load orders.';
+        this.error = err?.error?.message || this.appUi.ui.shop.orders.loadFailed;
         this.isLoading = false;
       },
     });
@@ -43,14 +45,14 @@ export class ShopOrdersComponent implements OnInit {
   }
 
   formatCurrency(value: number): string {
-    return new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'}).format(value);
+    return this.appUi.formatMoney(value);
   }
 
   formatDate(value: Date | string | undefined): string {
     if (!value) {
       return '';
     }
-    return new Date(value).toLocaleDateString('en-US', {
+    return new Date(value).toLocaleDateString('mk-MK', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

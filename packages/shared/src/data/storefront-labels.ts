@@ -1,0 +1,333 @@
+import {DEFAULT_STORE_LOCALE, StoreLocale} from './store-locale';
+import {STOREFRONT_LABELS_MK} from './storefront-labels-mk';
+
+export interface TrustLabelItem {
+    title: string;
+    text: string;
+}
+
+export interface StorefrontLabels {
+    brand: {
+        siteName: string;
+        promoBar: string;
+    };
+    nav: {
+        home: string;
+        shop: string;
+        shopAll: string;
+        signIn: string;
+        register: string;
+        account: string;
+        signOut: string;
+    };
+    hero: {
+        eyebrow: string;
+        subtitle: string;
+        ctaPrimary: string;
+        ctaSecondary: string;
+        trendingBadge: string;
+        featuredFallback: string;
+    };
+    trust: TrustLabelItem[];
+    sections: {
+        categories: {
+            eyebrow: string;
+            title: string;
+            viewAll: string;
+            itemsSuffix: string;
+            shopCategoryLink: string;
+        };
+        featured: {
+            eyebrow: string;
+            title: string;
+            subtitle: string;
+            shopAll: string;
+            badge: string;
+            empty: string;
+        };
+        promo: {
+            eyebrow: string;
+            title: string;
+            subtitle: string;
+            cta: string;
+        };
+        newArrivals: {
+            eyebrow: string;
+            title: string;
+        };
+    };
+    product: {
+        addToBag: string;
+        saleBadge: string;
+        popularBadge: string;
+        newBadge: string;
+        featuredBadge: string;
+        noImage: string;
+        inStock: string;
+        freeDelivery: string;
+        paidDelivery: string;
+        backToShop: string;
+        quantity: string;
+        onSale: string;
+        saveNow: string;
+    };
+    cart: {
+        breadcrumb: string;
+        title: string;
+        itemCountSuffix: string;
+        emptyTitle: string;
+        emptyText: string;
+        startShopping: string;
+        summary: string;
+        subtotal: string;
+        delivery: string;
+        deliveryFree: string;
+        total: string;
+        checkout: string;
+        continueShopping: string;
+        remove: string;
+        each: string;
+        addedToast: string;
+        addedModalTitle: string;
+        addedModalSubtitle: string;
+        viewBag: string;
+        goToCheckout: string;
+        inBagSuffix: string;
+        bagTotal: string;
+    };
+    checkout: {
+        breadcrumb: string;
+        title: string;
+        subtitle: string;
+        contactTitle: string;
+        fullName: string;
+        email: string;
+        phone: string;
+        placeOrder: string;
+        processing: string;
+        yourOrder: string;
+    };
+    orderConfirmation: {
+        title: string;
+        message: string;
+        orderNumberPrefix: string;
+        continueShopping: string;
+        backHome: string;
+    };
+    footer: {
+        tagline: string;
+        shopColumn: string;
+        accountColumn: string;
+        helpColumn: string;
+        linkHome: string;
+        linkAllProducts: string;
+        linkSignIn: string;
+        linkRegister: string;
+        linkBag: string;
+        helpOrderTracking: string;
+        helpSecureCheckout: string;
+        helpReturns: string;
+        copyrightSuffix: string;
+    };
+    store: {
+        breadcrumbHome: string;
+        breadcrumbShop: string;
+        allProducts: string;
+        categories: string;
+        productCountSuffix: string;
+        noProducts: string;
+        browseAll: string;
+    };
+    messages: {
+        shopUnavailable: string;
+        orderFailed: string;
+        openBagAria: string;
+    };
+}
+
+export const DEFAULT_STOREFRONT_LABELS: StorefrontLabels = {
+    brand: {
+        siteName: 'Store',
+        promoBar: 'Free standard delivery on all orders — shop online, pickup in store',
+    },
+    nav: {
+        home: 'Home',
+        shop: 'Shop',
+        shopAll: 'Shop all',
+        signIn: 'Sign in',
+        register: 'Register',
+        account: 'Account',
+        signOut: 'Sign out',
+    },
+    hero: {
+        eyebrow: 'New season',
+        subtitle: 'Discover curated products, exclusive offers, and new arrivals — shop the way you would at any leading online store.',
+        ctaPrimary: 'Shop collection',
+        ctaSecondary: 'Browse shop',
+        trendingBadge: 'Trending',
+        featuredFallback: 'Products arriving soon',
+    },
+    trust: [
+        {title: 'Free delivery', text: 'On every order, straight to your door'},
+        {title: 'Secure checkout', text: 'Your details stay protected'},
+        {title: 'Easy returns', text: 'Hassle-free support from our team'},
+        {title: 'Local shop', text: 'Order online, we handle the rest'},
+    ],
+    sections: {
+        categories: {
+            eyebrow: 'Collections',
+            title: 'Shop by category',
+            viewAll: 'View all',
+            itemsSuffix: 'items',
+            shopCategoryLink: 'Shop category →',
+        },
+        featured: {
+            eyebrow: 'Bestsellers',
+            title: 'Popular right now',
+            subtitle: 'Fresh picks chosen for you on every visit.',
+            shopAll: 'Shop all',
+            badge: 'Popular',
+            empty: 'Our catalog is being stocked. Check back soon.',
+        },
+        promo: {
+            eyebrow: 'Discover more',
+            title: 'Explore our full catalog',
+            subtitle: 'Find something you love from our latest collections.',
+            cta: 'Shop all products',
+        },
+        newArrivals: {
+            eyebrow: 'Just in',
+            title: 'New arrivals',
+        },
+    },
+    product: {
+        addToBag: 'Add to bag',
+        saleBadge: 'Sale',
+        popularBadge: 'Popular',
+        newBadge: 'New',
+        featuredBadge: 'Featured',
+        noImage: 'No image',
+        inStock: 'In stock — ready to ship',
+        freeDelivery: 'Free delivery on all orders',
+        paidDelivery: 'Delivery fee applies at checkout',
+        backToShop: '← Continue shopping',
+        quantity: 'Quantity',
+        onSale: 'On sale',
+        saveNow: 'Save now',
+    },
+    cart: {
+        breadcrumb: 'Shopping bag',
+        title: 'Shopping bag',
+        itemCountSuffix: 'items',
+        emptyTitle: 'Your bag is empty',
+        emptyText: "Looks like you haven't added anything yet.",
+        startShopping: 'Start shopping',
+        summary: 'Order summary',
+        subtotal: 'Subtotal',
+        delivery: 'Delivery',
+        deliveryFree: 'Free',
+        total: 'Total',
+        checkout: 'Checkout',
+        continueShopping: 'Continue shopping',
+        remove: 'Remove',
+        each: 'each',
+        addedToast: 'added to bag',
+        addedModalTitle: 'Added to your bag',
+        addedModalSubtitle: 'Would you like to checkout now?',
+        viewBag: 'View bag',
+        goToCheckout: 'Go to checkout',
+        inBagSuffix: 'in bag',
+        bagTotal: 'Bag total',
+    },
+    checkout: {
+        breadcrumb: 'Checkout',
+        title: 'Checkout',
+        subtitle: "Complete your order — we'll send it straight to the shop.",
+        contactTitle: 'Contact details',
+        fullName: 'Full name',
+        email: 'Email',
+        phone: 'Phone (optional)',
+        placeOrder: 'Place order',
+        processing: 'Processing...',
+        yourOrder: 'Your order',
+    },
+    orderConfirmation: {
+        title: 'Order confirmed',
+        message: 'Thank you for shopping with us.',
+        orderNumberPrefix: 'Your order number is',
+        continueShopping: 'Continue shopping',
+        backHome: 'Back to home',
+    },
+    footer: {
+        tagline: 'Quality products, simple checkout, and orders sent straight to our team.',
+        shopColumn: 'Shop',
+        accountColumn: 'Account',
+        helpColumn: 'Help',
+        linkHome: 'Home',
+        linkAllProducts: 'All products',
+        linkSignIn: 'Sign in',
+        linkRegister: 'Create account',
+        linkBag: 'Shopping bag',
+        helpOrderTracking: 'Order tracking via email',
+        helpSecureCheckout: 'Secure checkout',
+        helpReturns: 'Contact the store for returns',
+        copyrightSuffix: 'All rights reserved.',
+    },
+    store: {
+        breadcrumbHome: 'Home',
+        breadcrumbShop: 'Shop',
+        allProducts: 'All products',
+        categories: 'Categories',
+        productCountSuffix: 'products',
+        noProducts: 'No products in this category.',
+        browseAll: 'Browse all',
+    },
+    messages: {
+        shopUnavailable: 'The shop is not available yet.',
+        orderFailed: 'Could not place your order. Please try again.',
+        openBagAria: 'Open shopping bag',
+    },
+};
+
+export const DEFAULT_STOREFRONT_LABELS_BY_LOCALE: Record<StoreLocale, StorefrontLabels> = {
+    en: DEFAULT_STOREFRONT_LABELS,
+    mk: STOREFRONT_LABELS_MK,
+};
+
+export function getDefaultStorefrontLabels(locale: StoreLocale = DEFAULT_STORE_LOCALE): StorefrontLabels {
+    return JSON.parse(JSON.stringify(DEFAULT_STOREFRONT_LABELS_BY_LOCALE[locale])) as StorefrontLabels;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+    return value != null && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function mergeStorefrontLabels(
+    overrides?: Partial<StorefrontLabels> | null,
+    locale: StoreLocale = DEFAULT_STORE_LOCALE,
+): StorefrontLabels {
+    const base = getDefaultStorefrontLabels(locale);
+    if (!overrides) {
+        return base;
+    }
+
+    const merge = (target: Record<string, unknown>, source: Record<string, unknown>) => {
+        for (const key of Object.keys(source)) {
+            const sourceValue = source[key];
+            if (sourceValue === undefined || sourceValue === null) {
+                continue;
+            }
+            const targetValue = target[key];
+            if (Array.isArray(sourceValue)) {
+                target[key] = sourceValue;
+            } else if (isPlainObject(sourceValue) && isPlainObject(targetValue)) {
+                merge(targetValue, sourceValue);
+            } else {
+                target[key] = sourceValue;
+            }
+        }
+    };
+
+    merge(base as unknown as Record<string, unknown>, overrides as unknown as Record<string, unknown>);
+    return base;
+}

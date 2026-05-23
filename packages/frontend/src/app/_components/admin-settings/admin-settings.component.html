@@ -10,16 +10,16 @@
       </span>
       <span *ngIf="isLoadingProfile" class="h-16 w-16 shrink-0 animate-pulse rounded-2xl bg-white/20"></span>
       <div>
-        <p class="text-sm font-semibold uppercase tracking-widest text-white/70">Your account</p>
+        <p class="text-sm font-semibold uppercase tracking-widest text-white/70">{{ appUi.ui.admin.settings.accountEyebrow }}</p>
         <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ displayName }}</h1>
         <p *ngIf="profile" class="mt-1 text-sm text-white/80">{{ profile.email }}</p>
-        <p *ngIf="!isLoadingProfile" class="mt-2 text-sm text-white/70">Update your profile and keep your credentials secure.</p>
+        <p *ngIf="!isLoadingProfile" class="mt-2 text-sm text-white/70">{{ appUi.ui.admin.settings.subtitle }}</p>
       </div>
     </div>
 
     <div *ngIf="profile && !isLoadingProfile" class="rounded-2xl bg-white/15 px-5 py-4 backdrop-blur-sm">
-      <p class="text-xs font-medium text-white/70">Role</p>
-      <p class="mt-1 text-lg font-bold">Administrator</p>
+      <p class="text-xs font-medium text-white/70">{{ appUi.ui.admin.settings.role }}</p>
+      <p class="mt-1 text-lg font-bold">{{ appUi.ui.admin.settings.roleAdmin }}</p>
       <p class="mt-1 text-xs text-white/70">{{ profile.mobile_phone }}</p>
     </div>
   </div>

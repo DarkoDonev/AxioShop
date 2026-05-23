@@ -17,6 +17,7 @@ export interface IOrder {
     customer_email: string;
     customer_phone?: string | null;
     status: OrderStatus;
+    delivery_fee?: number;
     total_amount: number;
     createdAt?: Date;
     updatedAt?: Date;

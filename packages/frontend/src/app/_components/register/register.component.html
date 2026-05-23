@@ -1,60 +1,60 @@
 <div class="mx-auto flex min-h-[60vh] max-w-lg items-center justify-center py-8">
   <form class="ui-card w-full" [formGroup]="registrationForm" (ngSubmit)="registerCustomer()">
     <div class="mb-6">
-      <p class="ui-eyebrow">Customer registration</p>
-      <h1 class="ui-title mt-1">Create account</h1>
+      <p class="ui-eyebrow">{{ appUi.ui.auth.register.eyebrow }}</p>
+      <h1 class="ui-title mt-1">{{ appUi.ui.auth.register.title }}</h1>
     </div>
 
     <div class="space-y-4">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label>
-          <span class="ui-label">Name</span>
+          <span class="ui-label">{{ appUi.ui.common.name }}</span>
           <input type="text" formControlName="name" autocomplete="given-name" class="ui-input">
         </label>
         <label>
-          <span class="ui-label">Surname</span>
+          <span class="ui-label">{{ appUi.ui.common.surname }}</span>
           <input type="text" formControlName="surname" autocomplete="family-name" class="ui-input">
         </label>
       </div>
 
       <label>
-        <span class="ui-label">Email</span>
+        <span class="ui-label">{{ appUi.ui.common.email }}</span>
         <input type="email" formControlName="email" autocomplete="email" class="ui-input">
       </label>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label>
-          <span class="ui-label">Password</span>
+          <span class="ui-label">{{ appUi.ui.common.password }}</span>
           <input type="password" formControlName="password" autocomplete="new-password" class="ui-input">
         </label>
         <label>
-          <span class="ui-label">Repeat password</span>
+          <span class="ui-label">{{ appUi.ui.common.repeatPassword }}</span>
           <input type="password" formControlName="repeat_password" autocomplete="new-password" class="ui-input">
         </label>
       </div>
 
       <label>
-        <span class="ui-label">Mobile phone</span>
+        <span class="ui-label">{{ appUi.ui.common.phone }}</span>
         <input type="tel" formControlName="mobile_phone" autocomplete="tel" class="ui-input">
       </label>
     </div>
 
     <p *ngIf="registrationForm.touched && registrationForm.hasError('passwordMismatch')" class="mt-4 text-sm text-red-600">
-      Passwords do not match.
+      {{ appUi.ui.auth.register.passwordMismatch }}
     </p>
     <p *ngIf="registrationForm.touched && registrationForm.invalid && !registrationForm.hasError('passwordMismatch')" class="mt-4 text-sm text-red-600">
-      Enter valid registration details.
+      {{ appUi.ui.auth.register.invalid }}
     </p>
     <p *ngIf="registrationError" class="ui-alert-error mt-4">{{ registrationError }}</p>
     <p *ngIf="registrationMessage" class="ui-alert-success mt-4">{{ registrationMessage }}</p>
 
     <button type="submit" class="ui-btn-primary mt-6 w-full" [disabled]="isRegistering">
-      {{ isRegistering ? 'Creating account...' : 'Register' }}
+      {{ isRegistering ? appUi.ui.auth.register.submitting : appUi.ui.auth.register.submit }}
     </button>
 
     <p class="mt-4 text-center text-sm text-zinc-600">
-      Already have an account?
-      <a routerLink="/login" class="font-semibold text-brand-600 hover:text-brand-700">Login</a>
+      {{ appUi.ui.auth.register.hasAccount }}
+      <a routerLink="/login" class="font-semibold text-brand-600 hover:text-brand-700">{{ appUi.ui.auth.register.loginLink }}</a>
     </p>
   </form>
 </div>

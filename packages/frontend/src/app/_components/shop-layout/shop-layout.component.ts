@@ -1,5 +1,6 @@
 import {Component} from '@angular/core';
 import {Router} from '@angular/router';
+import {AppUiService} from '../../_services/app-ui.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 
 @Component({
@@ -7,17 +8,21 @@ import {TokenStorageService} from '../../_services/token-storage.service';
   templateUrl: './shop-layout.component.html',
 })
 export class ShopLayoutComponent {
-  navItems = [
-    {label: 'Dashboard', path: '/shop/dashboard'},
-    {label: 'Catalog', path: '/shop/catalog'},
-    {label: 'Orders', path: '/shop/orders'},
-    {label: 'Settings', path: '/shop/settings'},
-  ];
-
   constructor(
     private router: Router,
     private tokenStorage: TokenStorageService,
+    readonly appUi: AppUiService,
   ) {
+  }
+
+  get navItems() {
+    const nav = this.appUi.ui.layout.shop.nav;
+    return [
+      {label: nav.dashboard, path: '/shop/dashboard'},
+      {label: nav.catalog, path: '/shop/catalog'},
+      {label: nav.orders, path: '/shop/orders'},
+      {label: nav.settings, path: '/shop/settings'},
+    ];
   }
 
   isActive(path: string): boolean {

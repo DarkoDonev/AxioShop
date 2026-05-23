@@ -1,6 +1,7 @@
 import {Component} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
+import {AppUiService} from '../../_services/app-ui.service';
 import {AuthService} from '../../_services/auth.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 
@@ -21,7 +22,8 @@ export class LoginComponent {
     private authService: AuthService,
     private tokenStorageService: TokenStorageService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    readonly appUi: AppUiService,
   ) {
   }
 
@@ -48,7 +50,7 @@ export class LoginComponent {
         this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('redirectURL') || this.getHomePath());
       },
       error: error => {
-        this.loginError = error?.error?.message || 'Login failed. Please try again.';
+        this.loginError = error?.error?.message || this.appUi.ui.auth.login.failed;
         this.isLoggingIn = false;
       },
     });

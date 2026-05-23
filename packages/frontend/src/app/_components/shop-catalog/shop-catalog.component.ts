@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
+import {AppUiService} from '../../_services/app-ui.service';
 import {ShopService} from '../../_services/shop.service';
 import {ICategory} from '@shared/db-models/ICategory';
 import {IProduct} from '@shared/db-models/IProduct';
@@ -41,7 +42,16 @@ export class ShopCatalogComponent implements OnInit {
   constructor(
     private shopService: ShopService,
     private router: Router,
+    readonly appUi: AppUiService,
   ) {
+  }
+
+  get c() {
+    return this.appUi.ui.shop.catalog;
+  }
+
+  get common() {
+    return this.appUi.ui.common;
   }
 
   ngOnInit(): void {

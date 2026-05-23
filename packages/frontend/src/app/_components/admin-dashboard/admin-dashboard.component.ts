@@ -1,5 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {forkJoin} from 'rxjs';
+import {AppUiService} from '../../_services/app-ui.service';
 import {AdminService} from '../../_services/admin.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 import {AdminStatsResponse} from '@shared/api/AdminController-types';
@@ -33,31 +34,21 @@ export class AdminDashboardComponent implements OnInit {
   isLoading = true;
   error = '';
 
-  quickActions = [
-    {
-      title: 'Create shop user',
-      description: 'Onboard a new store owner',
-      link: '/admin/users',
-      icon: 'store',
-    },
-    {
-      title: 'Manage users',
-      description: 'View, create, or remove accounts',
-      link: '/admin/users',
-      icon: 'users',
-    },
-    {
-      title: 'Your settings',
-      description: 'Profile and password',
-      link: '/admin/settings',
-      icon: 'settings',
-    },
-  ];
-
   constructor(
     private adminService: AdminService,
     private tokenStorage: TokenStorageService,
+    readonly appUi: AppUiService,
   ) {
+  }
+
+  get quickActions() {
+    const icons = ['store', 'users', 'settings'];
+    const links = ['/admin/users', '/admin/users', '/admin/settings'];
+    return this.appUi.ui.admin.dashboard.quickActions.map((action, i) => ({
+      ...action,
+      link: links[i],
+      icon: icons[i],
+    }));
   }
 
   ngOnInit(): void {
@@ -66,18 +57,19 @@ export class AdminDashboardComponent implements OnInit {
 
   get adminName(): string {
     const user = this.tokenStorage.getUser();
-    return user?.name || 'Admin';
+    return user?.name || this.appUi.ui.admin.dashboard.defaultName;
   }
 
   get greeting(): string {
     const hour = new Date().getHours();
+    const d = this.appUi.ui.shop.dashboard;
     if (hour < 12) {
-      return 'Good morning';
+      return d.greetingMorning;
     }
     if (hour < 18) {
-      return 'Good afternoon';
+      return d.greetingAfternoon;
     }
-    return 'Good evening';
+    return d.greetingEvening;
   }
 
   get statCards(): StatCard[] {
@@ -85,35 +77,36 @@ export class AdminDashboardComponent implements OnInit {
       return [];
     }
 
+    const s = this.appUi.ui.admin.dashboard.stats;
     return [
       {
-        label: 'Total users',
+        label: s.totalUsers,
         value: this.stats.totalUsers,
         icon: 'users',
         accent: 'from-violet-500 to-brand-600',
-        hint: 'All accounts on the platform',
+        hint: s.totalUsersHint,
       },
       {
-        label: 'Products',
+        label: s.products,
         value: this.stats.totalProducts,
         icon: 'box',
         accent: 'from-emerald-500 to-teal-600',
-        hint: 'Live catalog items',
+        hint: s.productsHint,
       },
       {
-        label: 'Shop owners',
+        label: s.shopOwners,
         value: this.stats.shopUsers,
         icon: 'store',
         accent: 'from-amber-500 to-orange-600',
-        hint: 'Active storefronts',
+        hint: s.shopOwnersHint,
         link: '/admin/users',
       },
       {
-        label: 'Customers',
+        label: s.customers,
         value: this.stats.customerUsers,
         icon: 'heart',
         accent: 'from-sky-500 to-blue-600',
-        hint: 'Registered shoppers',
+        hint: s.customersHint,
       },
     ];
   }
@@ -176,7 +169,7 @@ export class AdminDashboardComponent implements OnInit {
         this.isLoading = false;
       },
       error: err => {
-        this.error = err?.error?.message || 'Failed to load dashboard.';
+        this.error = err?.error?.message || this.appUi.ui.admin.dashboard.loadFailed;
         this.isLoading = false;
       },
     });

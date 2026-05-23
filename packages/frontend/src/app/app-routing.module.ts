@@ -15,10 +15,21 @@ import {ShopOrdersComponent} from './_components/shop-orders/shop-orders.compone
 import {ShopOrderDetailComponent} from './_components/shop-order-detail/shop-order-detail.component';
 import {ShopSettingsComponent} from './_components/shop-settings/shop-settings.component';
 import {AccountComponent} from './_components/account/account.component';
+import {StoreBrowseComponent} from './_components/store-browse/store-browse.component';
+import {StoreProductComponent} from './_components/store-product/store-product.component';
+import {CartComponent} from './_components/cart/cart.component';
+import {CheckoutComponent} from './_components/checkout/checkout.component';
+import {OrderConfirmationComponent} from './_components/order-confirmation/order-confirmation.component';
 import {RoleGuard} from './_guards/role.guard';
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
+  {path: 'store/category/:categoryId', component: StoreBrowseComponent},
+  {path: 'store', component: StoreBrowseComponent},
+  {path: 'store/products/:id', component: StoreProductComponent},
+  {path: 'cart', component: CartComponent},
+  {path: 'checkout', component: CheckoutComponent},
+  {path: 'order-confirmation/:id', component: OrderConfirmationComponent},
   {path: 'register', component: RegisterComponent},
   {path: 'login', component: LoginComponent},
   {path: 'account', component: AccountComponent, canActivate: [RoleGuard], data: {roles: ['customer']}},
@@ -55,7 +66,10 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, {
+    anchorScrolling: 'enabled',
+    scrollOffset: [0, 80],
+  })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {

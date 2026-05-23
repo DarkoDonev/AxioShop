@@ -1,19 +1,19 @@
 <div class="mx-auto max-w-2xl">
   <header class="mb-8">
-    <p class="ui-eyebrow">Customer</p>
-    <h1 class="ui-title">Account</h1>
-    <p class="ui-subtitle">Your profile and shopping details.</p>
+    <p class="ui-eyebrow">{{ appUi.ui.account.eyebrow }}</p>
+    <h1 class="ui-title">{{ appUi.ui.account.title }}</h1>
+    <p class="ui-subtitle">{{ appUi.ui.account.subtitle }}</p>
   </header>
 
   <section class="ui-card">
     <dl class="grid gap-5 sm:grid-cols-2">
       <div>
-        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Name</dt>
-        <dd class="mt-1 text-base font-medium text-zinc-900">{{ user.name || 'Customer' }} {{ user.surname || '' }}</dd>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">{{ appUi.ui.common.name }}</dt>
+        <dd class="mt-1 text-base font-medium text-zinc-900">{{ user.name || appUi.ui.common.customer }} {{ user.surname || '' }}</dd>
       </div>
       <div>
-        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Email</dt>
-        <dd class="mt-1 text-base font-medium text-zinc-900">{{ user.email || 'Not available' }}</dd>
+        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500">{{ appUi.ui.common.email }}</dt>
+        <dd class="mt-1 text-base font-medium text-zinc-900">{{ user.email || appUi.ui.common.notAvailable }}</dd>
       </div>
     </dl>
   </section>

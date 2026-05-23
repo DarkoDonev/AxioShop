@@ -1,5 +1,6 @@
 import {Component} from '@angular/core';
 import {Router} from '@angular/router';
+import {AppUiService} from '../../_services/app-ui.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 
 @Component({
@@ -7,16 +8,20 @@ import {TokenStorageService} from '../../_services/token-storage.service';
   templateUrl: './admin-layout.component.html',
 })
 export class AdminLayoutComponent {
-  navItems = [
-    {label: 'Dashboard', path: '/admin/dashboard', icon: 'chart'},
-    {label: 'Users', path: '/admin/users', icon: 'users'},
-    {label: 'Settings', path: '/admin/settings', icon: 'settings'},
-  ];
-
   constructor(
     private router: Router,
     private tokenStorage: TokenStorageService,
+    readonly appUi: AppUiService,
   ) {
+  }
+
+  get navItems() {
+    const nav = this.appUi.ui.layout.admin.nav;
+    return [
+      {label: nav.dashboard, path: '/admin/dashboard', icon: 'chart'},
+      {label: nav.users, path: '/admin/users', icon: 'users'},
+      {label: nav.settings, path: '/admin/settings', icon: 'settings'},
+    ];
   }
 
   isActive(path: string): boolean {

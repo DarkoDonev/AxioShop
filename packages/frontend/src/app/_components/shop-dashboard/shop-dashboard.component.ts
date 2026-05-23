@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {AppUiService} from '../../_services/app-ui.service';
 import {ShopService} from '../../_services/shop.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 import {ShopStatsResponse} from '@shared/api/ShopController-types';
@@ -21,16 +22,19 @@ export class ShopDashboardComponent implements OnInit {
   isLoading = true;
   error = '';
 
-  quickActions = [
-    {title: 'Manage catalog', description: 'Categories and products', link: '/shop/catalog', icon: 'box'},
-    {title: 'View orders', description: 'Process customer orders', link: '/shop/orders', icon: 'orders'},
-    {title: 'Your settings', description: 'Profile and password', link: '/shop/settings', icon: 'settings'},
-  ];
-
   constructor(
     private shopService: ShopService,
     private tokenStorage: TokenStorageService,
+    readonly appUi: AppUiService,
   ) {
+  }
+
+  get quickActions() {
+    return this.appUi.ui.shop.dashboard.quickActions.map((action, index) => ({
+      ...action,
+      link: ['/shop/catalog', '/shop/orders', '/shop/settings'][index],
+      icon: ['box', 'orders', 'settings'][index],
+    }));
   }
 
   ngOnInit(): void {
@@ -39,18 +43,19 @@ export class ShopDashboardComponent implements OnInit {
 
   get shopName(): string {
     const user = this.tokenStorage.getUser();
-    return user?.name || 'Shop';
+    return user?.name || this.appUi.ui.shop.dashboard.defaultName;
   }
 
   get greeting(): string {
     const hour = new Date().getHours();
+    const d = this.appUi.ui.shop.dashboard;
     if (hour < 12) {
-      return 'Good morning';
+      return d.greetingMorning;
     }
     if (hour < 18) {
-      return 'Good afternoon';
+      return d.greetingAfternoon;
     }
-    return 'Good evening';
+    return d.greetingEvening;
   }
 
   get statCards(): StatCard[] {
@@ -58,53 +63,54 @@ export class ShopDashboardComponent implements OnInit {
       return [];
     }
 
+    const s = this.appUi.ui.shop.dashboard.stats;
     return [
       {
-        label: 'Total sales',
-        value: this.formatCurrency(this.stats.totalSales),
+        label: s.totalSales,
+        value: this.appUi.formatMoney(this.stats.totalSales),
         icon: 'sales',
         accent: 'from-emerald-500 to-teal-600',
-        hint: 'Revenue from all non-cancelled orders',
+        hint: s.totalSalesHint,
         link: '/shop/orders',
       },
       {
-        label: 'Realized revenue',
-        value: this.formatCurrency(this.stats.realizedRevenue),
+        label: s.realizedRevenue,
+        value: this.appUi.formatMoney(this.stats.realizedRevenue),
         icon: 'profit',
         accent: 'from-violet-500 to-brand-600',
-        hint: 'Delivered orders only',
+        hint: s.realizedRevenueHint,
         link: '/shop/orders',
       },
       {
-        label: 'Catalog value',
-        value: this.formatCurrency(this.stats.catalogValue),
+        label: s.catalogValue,
+        value: this.appUi.formatMoney(this.stats.catalogValue),
         icon: 'catalog',
         accent: 'from-amber-500 to-orange-600',
-        hint: 'Sum of your product list prices',
+        hint: s.catalogValueHint,
         link: '/shop/catalog',
       },
       {
-        label: 'Products',
+        label: s.products,
         value: `${this.stats.activeProducts ?? 0} / ${this.stats.totalProducts ?? 0}`,
         icon: 'box',
         accent: 'from-sky-500 to-blue-600',
-        hint: 'Active / total in catalog',
+        hint: s.productsHint,
         link: '/shop/catalog',
       },
       {
-        label: 'Categories',
+        label: s.categories,
         value: this.stats.totalCategories,
         icon: 'folder',
         accent: 'from-rose-500 to-pink-600',
-        hint: 'Product groupings',
+        hint: s.categoriesHint,
         link: '/shop/catalog',
       },
       {
-        label: 'Pending orders',
+        label: s.pendingOrders,
         value: this.stats.pendingOrders,
         icon: 'orders',
         accent: 'from-slate-500 to-zinc-600',
-        hint: 'Awaiting your action',
+        hint: s.pendingOrdersHint,
         link: '/shop/orders',
       },
     ];
@@ -119,16 +125,13 @@ export class ShopDashboardComponent implements OnInit {
         this.isLoading = false;
       },
       error: err => {
-        this.error = err?.error?.message || 'Failed to load dashboard.';
+        this.error = err?.error?.message || this.appUi.ui.shop.dashboard.loadFailed;
         this.isLoading = false;
       },
     });
   }
 
   formatCurrency(value: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(value ?? 0);
+    return this.appUi.formatMoney(value);
   }
 }

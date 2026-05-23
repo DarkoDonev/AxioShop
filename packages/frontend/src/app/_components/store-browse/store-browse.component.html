@@ -1,0 +1,65 @@
+<nav class="shop-breadcrumb">
+  <a routerLink="/">{{ l.store.breadcrumbHome }}</a>
+  <span>/</span>
+  <a routerLink="/store">{{ l.store.breadcrumbShop }}</a>
+  <span *ngIf="selectedCategory">/</span>
+  <span *ngIf="selectedCategory" class="text-zinc-900">{{ selectedCategory.name }}</span>
+</nav>
+
+<div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="shop-section-title">{{ selectedCategory?.name || l.nav.shop }}</h1>
+    <p class="shop-section-sub" *ngIf="!isLoading">{{ products.length }} {{ l.store.productCountSuffix }}</p>
+  </div>
+</div>
+
+<p *ngIf="error" class="ui-alert-error mb-6">{{ error }}</p>
+
+<div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+  <aside class="shop-sidebar lg:col-span-3 lg:sticky lg:top-28 lg:self-start">
+    <h2 class="px-3 text-xs font-bold uppercase tracking-wider text-zinc-900">{{ l.store.categories }}</h2>
+    <ul class="mt-3 space-y-0.5">
+      <li>
+        <button type="button" class="shop-sidebar-link" [class.shop-sidebar-link-active]="selectedCategoryId == null" (click)="selectCategory(null)">
+          <span>{{ l.nav.shop }}</span>
+        </button>
+      </li>
+      <li *ngFor="let category of categories">
+        <button type="button" class="shop-sidebar-link" [class.shop-sidebar-link-active]="selectedCategoryId === category.id" (click)="selectCategory(category.id!)">
+          <span>{{ category.name }}</span>
+          <span class="text-xs opacity-70">{{ category.productCount ?? 0 }}</span>
+        </button>
+      </li>
+    </ul>
+  </aside>
+
+  <section class="lg:col-span-9">
+    <div *ngIf="isLoading" class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+      <div *ngFor="let _ of [1,2,3,4,5,6]" class="aspect-[3/4] animate-pulse rounded-xl bg-zinc-100"></div>
+    </div>
+
+    <div *ngIf="!isLoading && !products.length" class="rounded-xl border border-dashed border-zinc-200 py-20 text-center">
+      <p class="text-zinc-500">{{ l.store.noProducts }}</p>
+      <a routerLink="/store" class="shop-btn-primary mt-4 inline-flex text-xs">{{ l.store.browseAll }}</a>
+    </div>
+
+    <div *ngIf="!isLoading && products.length" class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+      <article *ngFor="let product of products" class="product-card group" (click)="viewProduct(product)">
+        <div class="product-card-image">
+          <img *ngIf="getProductImageUrl(product) as imgUrl" [src]="imgUrl" [alt]="product.name" />
+          <div *ngIf="!getProductImageUrl(product)" class="flex h-full items-center justify-center text-xs text-zinc-400">{{ l.product.noImage }}</div>
+          <span *ngIf="hasDiscount(product)" class="product-badge-sale">{{ l.product.saleBadge }}</span>
+          <button type="button" class="product-quick-add" (click)="addToCart(product, $event)">{{ l.product.addToBag }}</button>
+        </div>
+        <div class="product-card-body">
+          <h3 class="product-card-title">{{ product.name }}</h3>
+          <p *ngIf="product.description" class="mt-1 line-clamp-1 text-xs text-zinc-500">{{ product.description }}</p>
+          <p class="product-card-price">
+            <span *ngIf="hasDiscount(product)" class="product-card-price-old">{{ formatPrice(product.price) }}</span>
+            {{ formatPrice(effectivePrice(product)) }}
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>

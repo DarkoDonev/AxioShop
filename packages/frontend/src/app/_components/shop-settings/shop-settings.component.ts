@@ -1,5 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {AppUiService} from '../../_services/app-ui.service';
 import {ShopService} from '../../_services/shop.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 import {IUser} from '@shared/db-models/IUser';
@@ -10,6 +11,7 @@ import {newPasswordMatchValidator} from '../../utils/form-validators';
   templateUrl: './shop-settings.component.html',
 })
 export class ShopSettingsComponent implements OnInit {
+  activeTab: 'profile' | 'storefront' = 'profile';
   profile: IUser | null = null;
   isLoadingProfile = true;
   isSavingProfile = false;
@@ -18,12 +20,6 @@ export class ShopSettingsComponent implements OnInit {
   profileMessage = '';
   passwordError = '';
   passwordMessage = '';
-
-  securityTips = [
-    {title: 'Strong passwords', text: 'Use at least 8 characters with a mix of letters and numbers.'},
-    {title: 'Unique email', text: 'Your login email must be unique across all platform users.'},
-    {title: 'Stay secure', text: 'Change your password if you suspect unauthorized access.'},
-  ];
 
   profileForm = new FormGroup({
     name: new FormControl('', {nonNullable: true, validators: [Validators.required]}),
@@ -41,7 +37,12 @@ export class ShopSettingsComponent implements OnInit {
   constructor(
     private shopService: ShopService,
     private tokenStorage: TokenStorageService,
+    readonly appUi: AppUiService,
   ) {
+  }
+
+  get securityTips() {
+    return this.appUi.ui.shop.settings.tips;
   }
 
   ngOnInit(): void {
@@ -77,7 +78,7 @@ export class ShopSettingsComponent implements OnInit {
         this.isLoadingProfile = false;
       },
       error: err => {
-        this.profileError = err?.error?.message || 'Failed to load profile.';
+        this.profileError = err?.error?.message || this.appUi.ui.shop.settings.loadFailed;
         this.isLoadingProfile = false;
       },
     });
@@ -106,7 +107,7 @@ export class ShopSettingsComponent implements OnInit {
         this.isSavingProfile = false;
       },
       error: err => {
-        this.profileError = err?.error?.message || 'Failed to update profile.';
+        this.profileError = err?.error?.message || this.appUi.ui.shop.settings.updateFailed;
         this.isSavingProfile = false;
       },
     });
@@ -131,7 +132,7 @@ export class ShopSettingsComponent implements OnInit {
         this.isSavingPassword = false;
       },
       error: err => {
-        this.passwordError = err?.error?.message || 'Failed to change password.';
+        this.passwordError = err?.error?.message || this.appUi.ui.shop.settings.passwordFailed;
         this.isSavingPassword = false;
       },
     });

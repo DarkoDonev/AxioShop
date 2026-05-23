@@ -80,6 +80,13 @@ export default class orders extends Model<IOrder> {
     })
     declare total_amount: number;
 
+    @Column({
+        type: DataType.DECIMAL(10, 2),
+        allowNull: false,
+        defaultValue: 0,
+    })
+    declare delivery_fee: number;
+
     @CreatedAt
     @Column({
         type: DataType.DATE,

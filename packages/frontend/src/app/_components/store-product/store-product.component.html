@@ -1,0 +1,52 @@
+<nav class="shop-breadcrumb">
+  <a routerLink="/">{{ l.store.breadcrumbHome }}</a>
+  <span>/</span>
+  <a routerLink="/store">{{ l.store.breadcrumbShop }}</a>
+  <span>/</span>
+  <span class="text-zinc-900">{{ product?.name || 'Product' }}</span>
+</nav>
+
+<p *ngIf="isLoading" class="py-20 text-center text-sm text-zinc-500">{{ appUi.ui.common.loading }}</p>
+<p *ngIf="error" class="ui-alert-error">{{ error }}</p>
+<div *ngIf="product && !isLoading" class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+  <div class="overflow-hidden rounded-2xl bg-zinc-100">
+    <div class="aspect-square">
+      <img *ngIf="getProductImageUrl() as imgUrl" [src]="imgUrl" [alt]="product.name" class="h-full w-full object-cover" />
+      <div *ngIf="!getProductImageUrl()" class="flex h-full min-h-[320px] items-center justify-center text-zinc-400">{{ l.product.noImage }}</div>
+    </div>
+  </div>
+
+  <div class="flex flex-col">
+    <p *ngIf="hasDiscount()" class="shop-eyebrow text-sale-600">{{ l.product.onSale }}</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">{{ product.name }}</h1>
+
+    <div class="mt-4 flex items-baseline gap-3">
+      <span *ngIf="hasDiscount()" class="text-xl text-zinc-400 line-through">{{ formatPrice(product.price) }}</span>
+      <span class="text-2xl font-bold text-zinc-900">{{ formatPrice(effectivePrice()) }}</span>
+      <span *ngIf="hasDiscount()" class="rounded-sm bg-sale-50 px-2 py-0.5 text-xs font-bold text-sale-600">{{ l.product.saveNow }}</span>
+    </div>
+
+    <p *ngIf="product.description" class="mt-6 border-t border-zinc-100 pt-6 text-sm leading-relaxed text-zinc-600">{{ product.description }}</p>
+
+    <ul class="mt-6 space-y-2 text-sm text-zinc-600">
+      <li class="flex items-center gap-2">
+        <svg class="h-4 w-4 text-accent-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        {{ l.product.inStock }}
+      </li>
+      <li class="flex items-center gap-2">
+        <svg class="h-4 w-4 text-accent-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        {{ deliveryLine }}
+      </li>
+    </ul>
+
+    <div class="mt-8 flex flex-wrap items-center gap-4 border-t border-zinc-100 pt-8">
+      <div>
+        <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="quantity">{{ l.product.quantity }}</label>
+        <input id="quantity" type="number" min="1" class="shop-input w-24" [(ngModel)]="quantity" />
+      </div>
+      <button type="button" class="shop-btn-primary mt-5 min-w-[200px]" (click)="addToCart()">{{ l.product.addToBag }}</button>
+    </div>
+
+    <a routerLink="/store" class="mt-6 text-sm font-medium text-zinc-500 hover:text-zinc-900">{{ l.product.backToShop }}</a>
+  </div>
+</div>

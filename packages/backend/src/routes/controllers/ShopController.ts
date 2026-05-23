@@ -29,6 +29,12 @@ import {
 import {IUser} from "axioshop-shared/src/db-models/IUser";
 import {HttpError} from "routing-controllers";
 import {productImageUpload} from "../../utils/productUpload";
+import {StorefrontLabelsService} from "../../services/StorefrontLabelsService";
+import {
+    StorefrontSettingsResponse,
+    UpdateStorefrontSettingsBody,
+} from "axioshop-shared/src/api/StorefrontLabels-types";
+import {getDefaultStorefrontLabels} from "axioshop-shared/src/data/storefront-labels";
 
 @Authorized('shop')
 @JsonController("/api/shop")
@@ -38,6 +44,7 @@ export class ShopController {
     private productsService = new ShopProductsService();
     private ordersService = new OrdersService();
     private usersService = new UsersService();
+    private storefrontLabelsService = new StorefrontLabelsService();
 
     @Get('/stats')
     async getStats(@CurrentUser() currentUser: IUser): Promise<ShopStatsResponse> {
@@ -65,6 +72,37 @@ export class ShopController {
             body.current_password,
             body.new_password,
         );
+    }
+
+    @Get('/storefront-labels')
+    async getStorefrontLabels(@CurrentUser() currentUser: IUser): Promise<StorefrontSettingsResponse> {
+        const shopUserId = Number(currentUser.id);
+        const displayName = `${currentUser.name} ${currentUser.surname}`.trim();
+        const settings = await this.storefrontLabelsService.getSettings(shopUserId, displayName || undefined);
+        this.applyShopDisplayNameFallback(settings, displayName);
+        return settings;
+    }
+
+    @Patch('/storefront-labels')
+    async updateStorefrontLabels(
+        @CurrentUser() currentUser: IUser,
+        @Body() body: UpdateStorefrontSettingsBody,
+    ): Promise<StorefrontSettingsResponse> {
+        const shopUserId = Number(currentUser.id);
+        const displayName = `${currentUser.name} ${currentUser.surname}`.trim();
+        const settings = await this.storefrontLabelsService.update(shopUserId, body);
+        this.applyShopDisplayNameFallback(settings, displayName);
+        return settings;
+    }
+
+    private applyShopDisplayNameFallback(
+        settings: StorefrontSettingsResponse,
+        displayName: string,
+    ): void {
+        const defaultSiteName = getDefaultStorefrontLabels(settings.locale).brand.siteName;
+        if (settings.labels.brand.siteName === defaultSiteName && displayName) {
+            settings.labels.brand.siteName = displayName;
+        }
     }
 
     @Get('/categories')

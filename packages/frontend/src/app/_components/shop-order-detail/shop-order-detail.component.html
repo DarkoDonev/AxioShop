@@ -1,5 +1,5 @@
 <a routerLink="/shop/orders" class="mb-6 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800">
-  &larr; Back to orders
+  &larr; {{ appUi.ui.shop.orderDetail.back }}
 </a>
 
 <p *ngIf="error" class="ui-alert-error mb-6">{{ error }}</p>
@@ -11,45 +11,45 @@
   <section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-600 px-6 py-8 text-white shadow-card sm:px-8">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <p class="text-sm font-semibold uppercase tracking-widest text-white/70">Order #{{ order.id }}</p>
+        <p class="text-sm font-semibold uppercase tracking-widest text-white/70">{{ appUi.ui.shop.orders.columns.order }} #{{ order.id }}</p>
         <h1 class="mt-2 text-3xl font-extrabold tracking-tight">{{ formatCurrency(order.total_amount) }}</h1>
-        <p class="mt-2 text-sm text-white/85">Placed {{ formatDate(order.createdAt) }}</p>
+        <p class="mt-2 text-sm text-white/85">{{ appUi.ui.shop.orderDetail.placed }} {{ formatDate(order.createdAt) }}</p>
       </div>
-      <span class="rounded-full px-3 py-1 text-sm font-semibold capitalize" [ngClass]="getStatusBadgeClass(order.status)">
-        {{ order.status }}
+      <span class="rounded-full px-3 py-1 text-sm font-semibold" [ngClass]="getStatusBadgeClass(order.status)">
+        {{ appUi.orderStatusLabel(order.status) }}
       </span>
     </div>
   </section>
 
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     <section class="ui-card lg:col-span-1">
-      <h2 class="text-lg font-semibold text-zinc-900">Customer</h2>
+      <h2 class="text-lg font-semibold text-zinc-900">{{ appUi.ui.shop.orderDetail.customerTitle }}</h2>
       <dl class="mt-4 space-y-3 text-sm">
         <div>
-          <dt class="text-zinc-500">Name</dt>
+          <dt class="text-zinc-500">{{ appUi.ui.common.name }}</dt>
           <dd class="font-medium text-zinc-900">{{ order.customer_name }}</dd>
         </div>
         <div>
-          <dt class="text-zinc-500">Email</dt>
+          <dt class="text-zinc-500">{{ appUi.ui.common.email }}</dt>
           <dd class="font-medium text-zinc-900">{{ order.customer_email }}</dd>
         </div>
         <div *ngIf="order.customer_phone">
-          <dt class="text-zinc-500">Phone</dt>
+          <dt class="text-zinc-500">{{ appUi.ui.shop.orderDetail.phone }}</dt>
           <dd class="font-medium text-zinc-900">{{ order.customer_phone }}</dd>
         </div>
       </dl>
     </section>
 
     <section class="ui-card lg:col-span-2">
-      <h2 class="text-lg font-semibold text-zinc-900">Order items</h2>
+      <h2 class="text-lg font-semibold text-zinc-900">{{ appUi.ui.shop.orderDetail.itemsTitle }}</h2>
       <div class="mt-4 overflow-x-auto">
         <table class="min-w-full text-left text-sm">
           <thead class="border-b border-zinc-200 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <tr>
-              <th class="py-2 pr-4">Product</th>
-              <th class="py-2 pr-4">Qty</th>
-              <th class="py-2 pr-4">Unit price</th>
-              <th class="py-2">Line total</th>
+              <th class="py-2 pr-4">{{ appUi.ui.common.product }}</th>
+              <th class="py-2 pr-4">{{ appUi.ui.shop.orderDetail.qty }}</th>
+              <th class="py-2 pr-4">{{ appUi.ui.shop.orderDetail.unitPrice }}</th>
+              <th class="py-2">{{ appUi.ui.shop.orderDetail.lineTotal }}</th>
             </tr>
           </thead>
           <tbody>
@@ -65,21 +65,35 @@
           </tbody>
         </table>
       </div>
+      <dl class="mt-6 max-w-sm ml-auto space-y-2 border-t border-zinc-200 pt-4 text-sm">
+        <div class="flex justify-between text-zinc-600">
+          <dt>{{ appUi.ui.common.subtotal }}</dt>
+          <dd class="font-medium text-zinc-900">{{ formatCurrency(itemsSubtotal) }}</dd>
+        </div>
+        <div class="flex justify-between text-zinc-600">
+          <dt>{{ appUi.ui.common.delivery }}</dt>
+          <dd class="font-medium text-zinc-900">{{ orderDeliveryFee > 0 ? formatCurrency(orderDeliveryFee) : appUi.ui.common.free }}</dd>
+        </div>
+        <div class="flex justify-between border-t border-zinc-200 pt-2 text-base font-bold text-zinc-900">
+          <dt>{{ appUi.ui.common.total }}</dt>
+          <dd>{{ formatCurrency(order.total_amount) }}</dd>
+        </div>
+      </dl>
     </section>
   </div>
 
   <section class="ui-card mt-6">
-    <h2 class="text-lg font-semibold text-zinc-900">Update status</h2>
-    <p class="mt-1 text-sm text-zinc-500">Manually process this order by changing its status.</p>
+    <h2 class="text-lg font-semibold text-zinc-900">{{ appUi.ui.shop.orderDetail.updateStatusTitle }}</h2>
+    <p class="mt-1 text-sm text-zinc-500">{{ appUi.ui.shop.orderDetail.updateStatusSubtitle }}</p>
     <form class="mt-4 flex flex-wrap items-end gap-4" [formGroup]="statusForm" (ngSubmit)="updateStatus()">
       <div class="min-w-[200px] flex-1">
-        <label class="ui-label" for="orderStatus">Status</label>
+        <label class="ui-label" for="orderStatus">{{ appUi.ui.shop.orderDetail.statusLabel }}</label>
         <select id="orderStatus" class="ui-input mt-1" formControlName="status">
           <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
         </select>
       </div>
       <button type="submit" class="ui-btn-primary" [disabled]="isSaving">
-        {{ isSaving ? 'Saving...' : 'Update status' }}
+        {{ isSaving ? appUi.ui.shop.orderDetail.updating : appUi.ui.shop.orderDetail.updateStatus }}
       </button>
     </form>
   </section>

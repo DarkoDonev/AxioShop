@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {AppUiService} from '../../_services/app-ui.service';
 import {ShopService} from '../../_services/shop.service';
 import {OrderDetailResponse} from '@shared/api/ShopController-types';
 import {ORDER_STATUSES, OrderStatus} from '@shared/db-models/IOrder';
@@ -16,10 +17,7 @@ export class ShopOrderDetailComponent implements OnInit {
   error = '';
   successMessage = '';
 
-  statusOptions = ORDER_STATUSES.map(status => ({
-    value: status,
-    label: status.charAt(0).toUpperCase() + status.slice(1),
-  }));
+  statusOptions: Array<{value: OrderStatus; label: string}> = [];
 
   statusForm = new FormGroup({
     status: new FormControl<OrderStatus>('pending', {nonNullable: true, validators: [Validators.required]}),
@@ -29,7 +27,12 @@ export class ShopOrderDetailComponent implements OnInit {
     private shopService: ShopService,
     private route: ActivatedRoute,
     private router: Router,
+    readonly appUi: AppUiService,
   ) {
+    this.statusOptions = ORDER_STATUSES.map(status => ({
+      value: status,
+      label: this.appUi.orderStatusLabel(status),
+    }));
   }
 
   ngOnInit(): void {
@@ -51,7 +54,7 @@ export class ShopOrderDetailComponent implements OnInit {
         this.isLoading = false;
       },
       error: err => {
-        this.error = err?.error?.message || 'Failed to load order.';
+        this.error = err?.error?.message || this.appUi.ui.shop.orderDetail.loadFailed;
         this.isLoading = false;
       },
     });
@@ -69,25 +72,36 @@ export class ShopOrderDetailComponent implements OnInit {
     this.shopService.updateOrderStatus(this.order.id!, this.statusForm.getRawValue()).subscribe({
       next: order => {
         this.order = order;
-        this.successMessage = 'Order status updated.';
+        this.successMessage = this.appUi.ui.shop.orderDetail.updated;
         this.isSaving = false;
       },
       error: err => {
-        this.error = err?.error?.message || 'Failed to update status.';
+        this.error = err?.error?.message || this.appUi.ui.shop.orderDetail.updateFailed;
         this.isSaving = false;
       },
     });
   }
 
   formatCurrency(value: number): string {
-    return new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'}).format(value);
+    return this.appUi.formatMoney(value);
   }
 
   formatDate(value: Date | string | undefined): string {
     if (!value) {
       return '';
     }
-    return new Date(value).toLocaleString('en-US');
+    return new Date(value).toLocaleString('mk-MK');
+  }
+
+  get itemsSubtotal(): number {
+    if (!this.order?.items?.length) {
+      return 0;
+    }
+    return this.order.items.reduce((sum, item) => sum + Number(item.line_total), 0);
+  }
+
+  get orderDeliveryFee(): number {
+    return Number(this.order?.delivery_fee ?? 0);
   }
 
   itemEffectivePrice(item: {unit_price: number; discount_price?: number | null}): number {
