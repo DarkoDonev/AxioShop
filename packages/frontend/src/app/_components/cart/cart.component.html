@@ -1,5 +1,5 @@
 <nav class="shop-breadcrumb">
-  <a routerLink="/">{{ l.store.breadcrumbHome }}</a>
+  <a [routerLink]="'' | shopLink">{{ l.store.breadcrumbHome }}</a>
   <span>/</span>
   <span class="text-zinc-900">{{ l.cart.breadcrumb }}</span>
 </nav>
@@ -12,28 +12,52 @@
 <div *ngIf="!isLoading && !lines.length" class="rounded-2xl border border-dashed border-zinc-200 py-24 text-center">
   <p class="font-medium text-zinc-900">{{ l.cart.emptyTitle }}</p>
   <p class="mt-1 text-sm text-zinc-500">{{ l.cart.emptyText }}</p>
-  <a routerLink="/store" class="shop-btn-primary mt-6 inline-flex">{{ l.cart.startShopping }}</a>
+  <a [routerLink]="'store' | shopLink" class="shop-btn-primary mt-6 inline-flex">{{ l.cart.startShopping }}</a>
 </div>
 
 <div *ngIf="!isLoading && lines.length" class="grid gap-10 lg:grid-cols-12">
   <div class="space-y-6 lg:col-span-8">
     <article *ngFor="let line of lines" class="flex gap-5 border-b border-zinc-100 pb-6 last:border-0">
-      <a [routerLink]="['/store/products', line.product.id]" class="h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+      <a [routerLink]="['products', line.product.id + ''] | shopLink" class="h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
         <img *ngIf="getProductImageUrl(line) as imgUrl" [src]="imgUrl" [alt]="line.product.name" class="h-full w-full object-cover" />
       </a>
       <div class="min-w-0 flex-1">
-        <a [routerLink]="['/store/products', line.product.id]" class="font-semibold text-zinc-900 hover:underline">{{ line.product.name }}</a>
-        <p class="mt-1 text-sm text-zinc-500">{{ formatPrice(unitPrice(line)) }} {{ l.cart.each }}</p>
+        <a [routerLink]="['products', line.product.id + ''] | shopLink" class="font-semibold text-zinc-900 hover:underline">{{ line.product.name }}</a>
+        <p *ngIf="line.size_label" class="mt-1 text-xs font-medium text-zinc-600">{{ l.cart.size }}: {{ line.size_label }}</p>
+        <div class="mt-1 text-sm">
+          <ng-container *ngIf="hasDiscount(line); else regularUnitPrice">
+            <span class="text-zinc-400 line-through">{{ formatPrice(originalUnitPrice(line)) }}</span>
+            <span class="ml-2 font-medium text-sale-600">{{ formatPrice(unitPrice(line)) }}</span>
+            <span class="ml-2 text-xs font-medium text-emerald-600">{{ l.cart.youSave }} {{ formatPrice(unitSavings(line)) }} {{ l.cart.each }}</span>
+          </ng-container>
+          <ng-template #regularUnitPrice>
+            <span class="text-zinc-500">{{ formatPrice(unitPrice(line)) }} {{ l.cart.each }}</span>
+          </ng-template>
+        </div>
+        <div *ngIf="hasSizes(line)" class="mt-3 rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
+          <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500">{{ l.cart.sizeStockTitle }}</p>
+          <ul class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-700">
+            <li *ngFor="let size of line.product.sizes">
+              <span class="font-medium" [class.text-zinc-900]="size.size_label !== line.size_label" [class.text-brand-700]="size.size_label === line.size_label">{{ size.size_label }}</span>
+              <span class="text-zinc-500"> — {{ sizeStockLabel(size.stock) }}</span>
+            </li>
+          </ul>
+        </div>
         <div class="mt-4 flex flex-wrap items-center gap-4">
           <div class="flex items-center rounded-lg border border-zinc-200">
-            <button type="button" class="px-3 py-2 text-zinc-600 hover:bg-zinc-50" (click)="updateQuantity(line.product.id!, line.quantity - 1)">−</button>
+            <button type="button" class="px-3 py-2 text-zinc-600 hover:bg-zinc-50" (click)="updateQuantity(line, line.quantity - 1)">−</button>
             <span class="min-w-[2rem] px-2 text-center text-sm font-medium">{{ line.quantity }}</span>
-            <button type="button" class="px-3 py-2 text-zinc-600 hover:bg-zinc-50" (click)="updateQuantity(line.product.id!, line.quantity + 1)">+</button>
+            <button type="button" class="px-3 py-2 text-zinc-600 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40" [disabled]="!canIncrease(line)" (click)="updateQuantity(line, line.quantity + 1)">+</button>
           </div>
-          <button type="button" class="text-sm text-zinc-500 underline hover:text-zinc-900" (click)="remove(line.product.id!)">{{ l.cart.remove }}</button>
+          <p *ngIf="hasSizes(line) && !canIncrease(line)" class="text-xs text-zinc-500">{{ l.cart.maxStockReached }}</p>
+          <button type="button" class="text-sm text-zinc-500 underline hover:text-zinc-900" (click)="remove(line)">{{ l.cart.remove }}</button>
         </div>
       </div>
-      <p class="text-right font-semibold text-zinc-900">{{ formatPrice(linePrice(line)) }}</p>
+      <div class="text-right">
+        <p *ngIf="hasDiscount(line)" class="text-sm text-zinc-400 line-through">{{ formatPrice(originalLinePrice(line)) }}</p>
+        <p class="font-semibold text-zinc-900">{{ formatPrice(linePrice(line)) }}</p>
+        <p *ngIf="hasDiscount(line)" class="mt-0.5 text-xs font-medium text-emerald-600">{{ l.cart.lineSaved }} {{ formatPrice(lineSavings(line)) }}</p>
+      </div>
     </article>
   </div>
 
@@ -43,6 +67,10 @@
       <div class="flex justify-between text-zinc-600">
         <span>{{ l.cart.subtotal }}</span>
         <span class="font-medium text-zinc-900">{{ formatPrice(subtotal) }}</span>
+      </div>
+      <div *ngIf="totalSavings > 0" class="flex justify-between text-emerald-700">
+        <span>{{ l.cart.totalSaved }}</span>
+        <span class="font-medium">−{{ formatPrice(totalSavings) }}</span>
       </div>
       <div class="flex justify-between text-zinc-600">
         <span>{{ l.cart.delivery }}</span>
@@ -54,6 +82,6 @@
       <span>{{ formatPrice(total) }}</span>
     </div>
     <button type="button" class="shop-btn-primary mt-6 w-full" (click)="goToCheckout()">{{ l.cart.checkout }}</button>
-    <a routerLink="/store" class="mt-3 block text-center text-sm font-medium text-zinc-600 hover:text-zinc-900">{{ l.cart.continueShopping }}</a>
+    <a [routerLink]="'store' | shopLink" class="mt-3 block text-center text-sm font-medium text-zinc-600 hover:text-zinc-900">{{ l.cart.continueShopping }}</a>
   </aside>
 </div>

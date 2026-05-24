@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
 import {UserRoleName} from '@shared/data/user-roles';
+import {readShopIdFromJwt} from '../_utils/jwt-shop';
 
 const TOKEN_KEY = 'auth-token';
 const USER_KEY = 'auth-user';
@@ -28,6 +29,10 @@ export class TokenStorageService {
     } else {
       return undefined;
     }
+  }
+
+  public getTokenShopId(): number | null {
+    return readShopIdFromJwt(this.getToken());
   }
 
   public saveUser(user: any): void {

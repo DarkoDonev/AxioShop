@@ -51,13 +51,37 @@ export default class orders extends Model<IOrder> {
         type: DataType.STRING,
         allowNull: false,
     })
+    declare customer_surname: string;
+
+    @Column({
+        type: DataType.STRING,
+        allowNull: false,
+    })
     declare customer_email: string;
 
     @Column({
         type: DataType.STRING,
-        allowNull: true,
+        allowNull: false,
     })
-    declare customer_phone: string | null;
+    declare customer_phone: string;
+
+    @Column({
+        type: DataType.STRING,
+        allowNull: false,
+    })
+    declare postal_code: string;
+
+    @Column({
+        type: DataType.STRING,
+        allowNull: false,
+    })
+    declare city: string;
+
+    @Column({
+        type: DataType.STRING,
+        allowNull: false,
+    })
+    declare street_address: string;
 
     @Column({
         type: DataType.ENUM(
@@ -86,6 +110,12 @@ export default class orders extends Model<IOrder> {
         defaultValue: 0,
     })
     declare delivery_fee: number;
+
+    @Column({
+        type: DataType.TEXT,
+        allowNull: true,
+    })
+    declare shop_note: string | null;
 
     @CreatedAt
     @Column({

@@ -9,6 +9,10 @@ import categories from "./models/Category";
 import orders from "./models/Order";
 import order_items from "./models/OrderItem";
 import shop_storefront_settings from "./models/ShopStorefrontSettings";
+import product_sizes from "./models/ProductSize";
+import shops from "./models/Shop";
+import shop_customers from "./models/ShopCustomer";
+import push_subscriptions from "./models/PushSubscription";
 
 const sequelizeConnection = new Sequelize({
     dialect: 'mysql',
@@ -26,6 +30,10 @@ const sequelizeConnection = new Sequelize({
         orders,
         order_items,
         shop_storefront_settings,
+        product_sizes,
+        shops,
+        shop_customers,
+        push_subscriptions,
     ],
     dialectOptions: {
         connectTimeout: 15000,

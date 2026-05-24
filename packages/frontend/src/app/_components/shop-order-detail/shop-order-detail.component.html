@@ -29,13 +29,29 @@
           <dt class="text-zinc-500">{{ appUi.ui.common.name }}</dt>
           <dd class="font-medium text-zinc-900">{{ order.customer_name }}</dd>
         </div>
+        <div *ngIf="order.customer_surname">
+          <dt class="text-zinc-500">{{ appUi.ui.common.surname }}</dt>
+          <dd class="font-medium text-zinc-900">{{ order.customer_surname }}</dd>
+        </div>
         <div>
           <dt class="text-zinc-500">{{ appUi.ui.common.email }}</dt>
           <dd class="font-medium text-zinc-900">{{ order.customer_email }}</dd>
         </div>
-        <div *ngIf="order.customer_phone">
+        <div>
           <dt class="text-zinc-500">{{ appUi.ui.shop.orderDetail.phone }}</dt>
           <dd class="font-medium text-zinc-900">{{ order.customer_phone }}</dd>
+        </div>
+        <div *ngIf="order.postal_code">
+          <dt class="text-zinc-500">{{ appUi.ui.shop.orderDetail.postalCode }}</dt>
+          <dd class="font-medium text-zinc-900">{{ order.postal_code }}</dd>
+        </div>
+        <div *ngIf="order.city">
+          <dt class="text-zinc-500">{{ appUi.ui.shop.orderDetail.city }}</dt>
+          <dd class="font-medium text-zinc-900">{{ order.city }}</dd>
+        </div>
+        <div *ngIf="order.street_address">
+          <dt class="text-zinc-500">{{ appUi.ui.shop.orderDetail.street }}</dt>
+          <dd class="font-medium text-zinc-900">{{ order.street_address }}</dd>
         </div>
       </dl>
     </section>
@@ -47,6 +63,7 @@
           <thead class="border-b border-zinc-200 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <tr>
               <th class="py-2 pr-4">{{ appUi.ui.common.product }}</th>
+              <th class="py-2 pr-4">{{ appUi.ui.shop.orderDetail.size }}</th>
               <th class="py-2 pr-4">{{ appUi.ui.shop.orderDetail.qty }}</th>
               <th class="py-2 pr-4">{{ appUi.ui.shop.orderDetail.unitPrice }}</th>
               <th class="py-2">{{ appUi.ui.shop.orderDetail.lineTotal }}</th>
@@ -55,6 +72,7 @@
           <tbody>
             <tr *ngFor="let item of order.items" class="border-b border-zinc-100">
               <td class="py-3 pr-4 font-medium text-zinc-900">{{ item.product_name }}</td>
+              <td class="py-3 pr-4 text-zinc-600">{{ item.size_label || '—' }}</td>
               <td class="py-3 pr-4 text-zinc-600">{{ item.quantity }}</td>
               <td class="py-3 pr-4">
                 <span *ngIf="item.discount_price != null && item.discount_price < item.unit_price" class="text-zinc-400 line-through mr-1">{{ formatCurrency(item.unit_price) }}</span>
@@ -83,17 +101,105 @@
   </div>
 
   <section class="ui-card mt-6">
-    <h2 class="text-lg font-semibold text-zinc-900">{{ appUi.ui.shop.orderDetail.updateStatusTitle }}</h2>
-    <p class="mt-1 text-sm text-zinc-500">{{ appUi.ui.shop.orderDetail.updateStatusSubtitle }}</p>
-    <form class="mt-4 flex flex-wrap items-end gap-4" [formGroup]="statusForm" (ngSubmit)="updateStatus()">
-      <div class="min-w-[200px] flex-1">
-        <label class="ui-label" for="orderStatus">{{ appUi.ui.shop.orderDetail.statusLabel }}</label>
-        <select id="orderStatus" class="ui-input mt-1" formControlName="status">
-          <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
-        </select>
-      </div>
-      <button type="submit" class="ui-btn-primary" [disabled]="isSaving">
-        {{ isSaving ? appUi.ui.shop.orderDetail.updating : appUi.ui.shop.orderDetail.updateStatus }}
+    <h2 class="text-lg font-semibold text-zinc-900">{{ appUi.ui.shop.orderDetail.fulfillmentTitle }}</h2>
+    <p class="mt-1 text-sm text-zinc-500">{{ appUi.ui.shop.orderDetail.fulfillmentSubtitle }}</p>
+
+    <ol class="mt-6 grid gap-3 sm:grid-cols-4">
+      <li
+        class="rounded-xl border px-3 py-3 text-center text-xs font-semibold"
+        [class.border-emerald-300]="isStepDone('confirmed')"
+        [class.bg-emerald-50]="isStepDone('confirmed')"
+        [class.border-brand-300]="isStepCurrent('confirmed') || isStepCurrent('pending')"
+        [class.bg-brand-50]="isStepCurrent('confirmed') || isStepCurrent('pending')"
+        [class.border-zinc-200]="!isStepDone('confirmed') && !isStepCurrent('confirmed') && !isStepCurrent('pending')"
+      >
+        {{ appUi.ui.shop.orderDetail.stepReceived }}
+      </li>
+      <li
+        class="rounded-xl border px-3 py-3 text-center text-xs font-semibold"
+        [class.border-emerald-300]="isStepDone('processing')"
+        [class.bg-emerald-50]="isStepDone('processing')"
+        [class.border-brand-300]="isStepCurrent('processing')"
+        [class.bg-brand-50]="isStepCurrent('processing')"
+        [class.border-zinc-200]="!isStepDone('processing') && !isStepCurrent('processing')"
+      >
+        {{ appUi.ui.shop.orderDetail.stepPrepare }}
+      </li>
+      <li
+        class="rounded-xl border px-3 py-3 text-center text-xs font-semibold"
+        [class.border-emerald-300]="isStepDone('shipped')"
+        [class.bg-emerald-50]="isStepDone('shipped')"
+        [class.border-brand-300]="isStepCurrent('shipped')"
+        [class.bg-brand-50]="isStepCurrent('shipped')"
+        [class.border-zinc-200]="!isStepDone('shipped') && !isStepCurrent('shipped')"
+      >
+        {{ appUi.ui.shop.orderDetail.stepShip }}
+      </li>
+      <li
+        class="rounded-xl border px-3 py-3 text-center text-xs font-semibold"
+        [class.border-emerald-300]="isStepDone('delivered')"
+        [class.bg-emerald-50]="isStepDone('delivered')"
+        [class.border-brand-300]="isStepCurrent('delivered')"
+        [class.bg-brand-50]="isStepCurrent('delivered')"
+        [class.border-zinc-200]="!isStepDone('delivered') && !isStepCurrent('delivered')"
+      >
+        {{ appUi.ui.shop.orderDetail.stepDeliver }}
+      </li>
+    </ol>
+
+    <p class="mt-4 text-sm text-zinc-600">
+      {{ appUi.ui.shop.orderDetail.currentStep }}:
+      <span class="font-semibold text-zinc-900">{{ appUi.orderStatusLabel(order.status) }}</span>
+    </p>
+
+    <div class="mt-5 flex flex-wrap gap-3" *ngIf="order.status !== 'delivered' && order.status !== 'cancelled'">
+      <button
+        *ngIf="primaryAction as action"
+        type="button"
+        class="ui-btn-primary"
+        [disabled]="isSaving"
+        (click)="applyFulfillmentAction(action)"
+      >
+        {{ isSaving ? appUi.ui.shop.orderDetail.updating : appUi.fulfillmentActionLabel(action.id) }}
+      </button>
+      <button
+        *ngIf="secondaryAction as action2"
+        type="button"
+        class="ui-btn-secondary"
+        [disabled]="isSaving"
+        (click)="applyFulfillmentAction(action2)"
+      >
+        {{ appUi.fulfillmentActionLabel(action2.id) }}
+      </button>
+    </div>
+
+    <details class="mt-6 border-t border-zinc-100 pt-4">
+      <summary class="cursor-pointer text-sm font-medium text-zinc-600">{{ appUi.ui.shop.orderDetail.updateStatusTitle }}</summary>
+      <form class="mt-4 flex flex-wrap items-end gap-4" [formGroup]="statusForm" (ngSubmit)="updateStatus()">
+        <div class="min-w-[200px] flex-1">
+          <label class="ui-label" for="orderStatus">{{ appUi.ui.shop.orderDetail.statusLabel }}</label>
+          <select id="orderStatus" class="ui-input mt-1" formControlName="status">
+            <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+          </select>
+        </div>
+        <button type="submit" class="ui-btn-secondary" [disabled]="isSaving">
+          {{ isSaving ? appUi.ui.shop.orderDetail.updating : appUi.ui.shop.orderDetail.updateStatus }}
+        </button>
+      </form>
+    </details>
+  </section>
+
+  <section class="ui-card mt-6">
+    <h2 class="text-lg font-semibold text-zinc-900">{{ appUi.ui.shop.orderDetail.shopNoteTitle }}</h2>
+    <p class="mt-1 text-sm text-zinc-500">{{ appUi.ui.shop.orderDetail.shopNoteHint }}</p>
+    <form class="mt-4 max-w-xl space-y-4" [formGroup]="shopNoteForm" (ngSubmit)="saveShopNote()">
+      <textarea
+        class="ui-input min-h-[100px]"
+        formControlName="shop_note"
+        [placeholder]="appUi.ui.shop.orderDetail.shopNotePlaceholder"
+      ></textarea>
+      <button type="submit" class="ui-btn-secondary" [disabled]="isSaving">
+        {{ isSaving ? appUi.ui.shop.orderDetail.updating : appUi.ui.shop.orderDetail.saveShopNote }}
       </button>
     </form>
   </section>

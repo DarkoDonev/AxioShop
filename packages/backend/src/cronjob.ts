@@ -1,12 +1,14 @@
-import {CronJob} from 'cron';
-import {factory} from "./utils/ConfigLog4j";
-import {RefreshTokenService} from "./services/RefreshTokenService";
+import {factory} from './utils/ConfigLog4j';
 
 const logger = factory.getLogger('cronjob.ts');
-        let deleteInvalidRefreshTokensDailyJob = new CronJob('0 * * * *', async () => { // Every hour
-            logger.info('Checking redis database for invalid refresh tokens....');
-            await new RefreshTokenService().verifyRefreshTokens();
-            logger.info('deleteInvalidRefreshTokensDailyJob job finished!');
-        });
-        deleteInvalidRefreshTokensDailyJob.start();
-        logger.info(`Cronjob initiated`);
+
+/**
+ * Background worker entry point.
+ *
+ * Refresh tokens are stateless JWTs (see jwtUtils.createRefreshToken) with a fixed
+ * expiry — there is no server-side store to purge. Add CronJob tasks here when
+ * AxioShop needs scheduled maintenance (e.g. email retries, reports).
+ */
+logger.info(
+    'Cron worker started. No scheduled jobs are configured.',
+);

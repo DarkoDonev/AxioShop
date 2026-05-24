@@ -39,6 +39,15 @@
   <button
     type="button"
     class="border-b-2 px-4 py-2 text-sm font-semibold transition"
+    [class.border-brand-600]="activeTab === 'branding'"
+    [class.text-brand-700]="activeTab === 'branding'"
+    [class.border-transparent]="activeTab !== 'branding'"
+    [class.text-zinc-500]="activeTab !== 'branding'"
+    (click)="activeTab = 'branding'"
+  >{{ appUi.ui.shop.settings.tabBranding }}</button>
+  <button
+    type="button"
+    class="border-b-2 px-4 py-2 text-sm font-semibold transition"
     [class.border-brand-600]="activeTab === 'storefront'"
     [class.text-brand-700]="activeTab === 'storefront'"
     [class.border-transparent]="activeTab !== 'storefront'"
@@ -47,10 +56,18 @@
   >{{ appUi.ui.shop.settings.tabStorefront }}</button>
 </div>
 
+<div *ngIf="activeTab === 'branding'" class="ui-card">
+  <h2 class="text-lg font-semibold text-zinc-900">{{ appUi.ui.shop.settings.brandingTitle }}</h2>
+  <div class="mt-6">
+    <app-shop-store-branding></app-shop-store-branding>
+  </div>
+</div>
+
 <div *ngIf="activeTab === 'storefront'" class="ui-card">
   <h2 class="text-lg font-semibold text-zinc-900">{{ appUi.ui.shop.settings.storefrontTitle }}</h2>
   <div class="mt-6 space-y-8">
     <app-shop-store-delivery></app-shop-store-delivery>
+    <app-shop-store-orders></app-shop-store-orders>
     <app-shop-storefront-labels></app-shop-storefront-labels>
   </div>
 </div>

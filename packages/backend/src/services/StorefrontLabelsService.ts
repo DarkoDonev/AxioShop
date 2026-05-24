@@ -12,6 +12,10 @@ import {
     StorefrontLabels,
 } from "axioshop-shared/src/data/storefront-labels";
 import {
+    DEFAULT_STORE_ORDER_SETTINGS,
+    StoreOrderSettings,
+} from "axioshop-shared/src/data/store-order-settings";
+import {
     StorefrontSettingsResponse,
     UpdateStorefrontSettingsBody,
 } from "axioshop-shared/src/api/StorefrontLabels-types";
@@ -31,13 +35,25 @@ export class StorefrontLabelsService {
         return this.deliveryFromRow(row);
     }
 
+    public async getOrderSettings(shopUserId: number): Promise<StoreOrderSettings> {
+        const row = await shop_storefront_settings.findOne({
+            where: {shop_user_id: shopUserId},
+        });
+        return this.orderSettingsFromRow(row);
+    }
+
     public async getSettings(shopUserId: number, siteNameFallback?: string): Promise<StorefrontSettingsResponse> {
         const row = await shop_storefront_settings.findOne({
             where: {shop_user_id: shopUserId},
         });
         const locale = this.normalizeLocale(row?.locale);
         const labels = await this.getMergedLabels(shopUserId, siteNameFallback, locale);
-        return {labels, locale, delivery: this.deliveryFromRow(row)};
+        return {
+            labels,
+            locale,
+            delivery: this.deliveryFromRow(row),
+            orderSettings: this.orderSettingsFromRow(row),
+        };
     }
 
     public async getMergedLabels(
@@ -89,12 +105,25 @@ export class StorefrontLabelsService {
             nextDelivery = this.parseDeliveryInput(body.delivery);
         }
 
+        const currentOrderSettings = this.orderSettingsFromRow(existing);
+        const nextOrderSettings = body.orderSettings
+            ? {
+                requireOrderConfirmation: body.orderSettings.requireOrderConfirmation
+                    ?? currentOrderSettings.requireOrderConfirmation,
+                orderNotificationEmail: body.orderSettings.orderNotificationEmail !== undefined
+                    ? (body.orderSettings.orderNotificationEmail?.trim() || null)
+                    : currentOrderSettings.orderNotificationEmail,
+            }
+            : currentOrderSettings;
+
         if (existing) {
             await existing.update({
                 locale: nextLocale,
                 labels: overrides,
                 delivery_mode: nextDelivery.mode,
                 delivery_fee: nextDelivery.fee,
+                require_order_confirmation: nextOrderSettings.requireOrderConfirmation,
+                order_notification_email: nextOrderSettings.orderNotificationEmail,
             });
         } else {
             await shop_storefront_settings.create({
@@ -103,6 +132,8 @@ export class StorefrontLabelsService {
                 labels: overrides,
                 delivery_mode: nextDelivery.mode,
                 delivery_fee: nextDelivery.fee,
+                require_order_confirmation: nextOrderSettings.requireOrderConfirmation,
+                order_notification_email: nextOrderSettings.orderNotificationEmail,
             });
         }
 
@@ -117,6 +148,16 @@ export class StorefrontLabelsService {
             mode: row.delivery_mode,
             fee: Number(row.delivery_fee),
         });
+    }
+
+    private orderSettingsFromRow(row: shop_storefront_settings | null): StoreOrderSettings {
+        if (!row) {
+            return {...DEFAULT_STORE_ORDER_SETTINGS};
+        }
+        return {
+            requireOrderConfirmation: Boolean(row.require_order_confirmation),
+            orderNotificationEmail: row.order_notification_email?.trim() || null,
+        };
     }
 
     private parseDeliveryInput(input: Partial<StoreDeliverySettings>): StoreDeliverySettings {

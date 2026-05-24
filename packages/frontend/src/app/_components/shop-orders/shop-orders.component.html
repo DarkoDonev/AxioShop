@@ -4,6 +4,40 @@
   <p class="ui-subtitle mt-2 text-white/85">{{ appUi.ui.shop.orders.subtitle }}</p>
 </section>
 
+<div class="mb-6 flex flex-wrap gap-2">
+  <button
+    *ngFor="let tab of tabs"
+    type="button"
+    class="rounded-full px-4 py-2 text-sm font-semibold transition"
+    [class.bg-brand-600]="activeTab === tab.id"
+    [class.text-white]="activeTab === tab.id"
+    [class.bg-zinc-100]="activeTab !== tab.id"
+    [class.text-zinc-700]="activeTab !== tab.id"
+    (click)="selectTab(tab.id)"
+  >
+    {{ tab.label }}
+  </button>
+</div>
+
+<form class="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5" (ngSubmit)="applyFilters()">
+  <label class="lg:col-span-2">
+    <span class="ui-label">{{ appUi.ui.shop.orders.filters.search }}</span>
+    <input type="search" class="ui-input mt-1" [(ngModel)]="searchQuery" [ngModelOptions]="{standalone: true}" [placeholder]="appUi.ui.shop.orders.filters.searchPlaceholder" />
+  </label>
+  <label>
+    <span class="ui-label">{{ appUi.ui.shop.orders.filters.dateFrom }}</span>
+    <input type="date" class="ui-input mt-1" [(ngModel)]="dateFrom" [ngModelOptions]="{standalone: true}" />
+  </label>
+  <label>
+    <span class="ui-label">{{ appUi.ui.shop.orders.filters.dateTo }}</span>
+    <input type="date" class="ui-input mt-1" [(ngModel)]="dateTo" [ngModelOptions]="{standalone: true}" />
+  </label>
+  <div class="flex items-end gap-2">
+    <button type="submit" class="ui-btn-primary flex-1">{{ appUi.ui.shop.orders.filters.apply }}</button>
+    <button type="button" class="ui-btn-secondary" (click)="clearFilters()">{{ appUi.ui.shop.orders.filters.clear }}</button>
+  </div>
+</form>
+
 <p *ngIf="error" class="ui-alert-error mb-6">{{ error }}</p>
 
 <div *ngIf="isLoading" class="space-y-3">
@@ -21,15 +55,15 @@
           <th class="px-5 py-3">{{ appUi.ui.shop.orders.columns.total }}</th>
           <th class="px-5 py-3">{{ appUi.ui.shop.orders.columns.status }}</th>
           <th class="px-5 py-3">{{ appUi.ui.shop.orders.columns.date }}</th>
-          <th class="px-5 py-3"></th>
+          <th class="px-5 py-3">{{ appUi.ui.shop.orders.columns.actions }}</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let order of orders" class="border-b border-zinc-100 hover:bg-zinc-50/80">
           <td class="px-5 py-4 font-medium text-zinc-900">#{{ order.id }}</td>
           <td class="px-5 py-4">
-            <p class="font-medium text-zinc-900">{{ order.customer_name }}</p>
-            <p class="text-xs text-zinc-500">{{ order.customer_email }}</p>
+            <p class="font-medium text-zinc-900">{{ order.customer_name }}{{ order.customer_surname ? ' ' + order.customer_surname : '' }}</p>
+            <p class="text-xs text-zinc-500">{{ order.city }} · {{ order.customer_phone }}</p>
           </td>
           <td class="px-5 py-4 text-zinc-600">{{ order.itemCount }}</td>
           <td class="px-5 py-4 font-semibold text-zinc-900">{{ formatCurrency(order.total_amount) }}</td>
@@ -39,8 +73,39 @@
             </span>
           </td>
           <td class="px-5 py-4 text-zinc-600">{{ formatDate(order.createdAt) }}</td>
-          <td class="px-5 py-4 text-right">
-            <button type="button" class="ui-btn-secondary px-3 py-1.5 text-sm" (click)="viewOrder(order)">{{ appUi.ui.shop.orders.details }}</button>
+          <td class="px-5 py-4">
+            <div class="flex flex-wrap justify-end gap-2">
+              <button
+                *ngIf="primaryAction(order) as action"
+                type="button"
+                class="ui-btn-primary px-3 py-1.5 text-xs"
+                [disabled]="isActionLoading(order.id)"
+                (click)="applyAction(order, action, $event)"
+              >
+                {{ appUi.fulfillmentActionLabel(action.id) }}
+              </button>
+              <button
+                *ngIf="secondaryAction(order) as action2"
+                type="button"
+                class="ui-btn-secondary px-3 py-1.5 text-xs"
+                [disabled]="isActionLoading(order.id)"
+                (click)="applyAction(order, action2, $event)"
+              >
+                {{ appUi.fulfillmentActionLabel(action2.id) }}
+              </button>
+              <button
+                *ngIf="canCancel(order)"
+                type="button"
+                class="ui-btn-ghost px-3 py-1.5 text-xs text-red-600"
+                [disabled]="isActionLoading(order.id)"
+                (click)="cancelOrder(order, $event)"
+              >
+                {{ appUi.ui.shop.orders.actions.cancel }}
+              </button>
+              <button type="button" class="ui-btn-secondary px-3 py-1.5 text-xs" (click)="viewOrder(order)">
+                {{ appUi.ui.shop.orders.details }}
+              </button>
+            </div>
           </td>
         </tr>
         <tr *ngIf="!orders.length">

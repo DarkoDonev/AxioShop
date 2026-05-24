@@ -5,6 +5,7 @@ import {
     CreatedAt,
     DataType,
     ForeignKey,
+    HasMany,
     Model,
     PrimaryKey,
     Table,
@@ -13,6 +14,7 @@ import {
 import {IProduct} from "axioshop-shared/src/db-models/IProduct";
 import users from "./User";
 import categories from "./Category";
+import product_sizes from "./ProductSize";
 
 @Table({
     charset: 'utf8mb4',
@@ -97,4 +99,7 @@ export default class products extends Model<IProduct> {
 
     @BelongsTo(() => categories, 'category_id')
     declare category: categories | null;
+
+    @HasMany(() => product_sizes, 'product_id')
+    declare sizes: product_sizes[];
 }

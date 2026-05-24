@@ -106,6 +106,22 @@ export class ShopDashboardComponent implements OnInit {
         link: '/shop/catalog',
       },
       {
+        label: s.ordersToShip,
+        value: this.stats.ordersToShip,
+        icon: 'orders',
+        accent: 'from-orange-500 to-amber-600',
+        hint: s.ordersToShipHint,
+        link: '/shop/orders',
+      },
+      {
+        label: s.ordersInTransit,
+        value: this.stats.ordersInTransit,
+        icon: 'orders',
+        accent: 'from-violet-500 to-purple-600',
+        hint: s.ordersInTransitHint,
+        link: '/shop/orders',
+      },
+      {
         label: s.pendingOrders,
         value: this.stats.pendingOrders,
         icon: 'orders',
@@ -114,6 +130,11 @@ export class ShopDashboardComponent implements OnInit {
         link: '/shop/orders',
       },
     ];
+  }
+
+  get fulfillmentAlertTitle(): string {
+    const count = this.stats?.ordersToShip ?? 0;
+    return this.appUi.ui.shop.dashboard.fulfillmentAlertTitle.replace('{count}', String(count));
   }
 
   loadDashboard(): void {

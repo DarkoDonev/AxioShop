@@ -1,0 +1,21 @@
+<div class="shop-container ui-page mx-auto max-w-2xl">
+  <h1 class="shop-section-title">Продавници</h1>
+  <p class="shop-section-sub mb-8">Изберете продавница за купување.</p>
+
+  <p *ngIf="error" class="ui-alert-error">{{ error }}</p>
+  <p *ngIf="isLoading" class="text-sm text-zinc-500">Се вчитува…</p>
+
+  <ul *ngIf="!isLoading && shops.length" class="space-y-3">
+    <li *ngFor="let shop of shops">
+      <a
+        [routerLink]="['/s', shop.slug]"
+        class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-5 py-4 shadow-sm transition hover:border-zinc-900"
+      >
+        <span class="font-semibold text-zinc-900">{{ shop.name }}</span>
+        <span class="text-sm text-zinc-500">{{ shop.slug }}</span>
+      </a>
+    </li>
+  </ul>
+
+  <p *ngIf="!isLoading && !shops.length" class="text-sm text-zinc-500">Нема активни продавници.</p>
+</div>

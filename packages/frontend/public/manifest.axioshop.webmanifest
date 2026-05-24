@@ -1,0 +1,23 @@
+{
+  "name": "AxioShop",
+  "short_name": "AxioShop",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "theme_color": "#18181b",
+  "background_color": "#ffffff",
+  "orientation": "portrait",
+  "description": "Онлајн продавница — купувајте производи со плаќање при достава.",
+  "icons": [
+    {
+      "src": "icons/axioshop/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/axioshop/icon-180x180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

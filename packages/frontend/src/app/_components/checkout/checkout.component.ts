@@ -1,10 +1,12 @@
 import {Component, OnInit} from '@angular/core';
-import {FormBuilder, Validators} from '@angular/forms';
+import {AbstractControl, FormBuilder, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {CartLine, CartService} from '../../_services/cart.service';
 import {StoreService} from '../../_services/store.service';
+import {StorefrontContextService} from '../../_services/storefront-context.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
 import {StorefrontLabelsService} from '../../_services/storefront-labels.service';
+import {SeoService} from '../../_services/seo.service';
 import {StorefrontLabels} from '@shared/data/storefront-labels';
 
 @Component({
@@ -18,17 +20,23 @@ export class CheckoutComponent implements OnInit {
 
   readonly form = this.fb.group({
     customer_name: ['', [Validators.required]],
+    customer_surname: ['', [Validators.required]],
     customer_email: ['', [Validators.required, Validators.email]],
-    customer_phone: [''],
+    customer_phone: ['', [Validators.required]],
+    postal_code: ['', [Validators.required]],
+    city: ['', [Validators.required]],
+    street_address: ['', [Validators.required]],
   });
 
   constructor(
     private fb: FormBuilder,
     private cartService: CartService,
     private storeService: StoreService,
+    private shopContext: StorefrontContextService,
     private tokenStorageService: TokenStorageService,
     private router: Router,
     private labelsService: StorefrontLabelsService,
+    private seo: SeoService,
   ) {
   }
 
@@ -37,21 +45,30 @@ export class CheckoutComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.storeService.getProducts().subscribe({
+    const slug = this.shopContext.slug!;
+    this.seo.update({
+      title: `${this.l.checkout.title} | ${this.l.brand.siteName}`,
+      description: this.l.checkout.subtitle.slice(0, 160),
+      path: `/s/${slug}/checkout`,
+      robots: 'noindex,nofollow',
+    });
+
+    this.storeService.getProducts(slug).subscribe({
       next: products => this.cartService.hydrate(products),
     });
 
     this.cartService.lines$.subscribe(lines => {
       this.lines = lines;
       if (!lines.length) {
-        this.router.navigate(['/cart']);
+        this.router.navigate(this.shopContext.link('cart'));
       }
     });
 
     const user = this.tokenStorageService.getUser();
     if (user) {
       this.form.patchValue({
-        customer_name: `${user.name || ''} ${user.surname || ''}`.trim(),
+        customer_name: user.name || '',
+        customer_surname: user.surname || '',
         customer_email: user.email || '',
         customer_phone: user.mobile_phone || '',
       });
@@ -80,28 +97,46 @@ export class CheckoutComponent implements OnInit {
       return;
     }
 
+    const slug = this.shopContext.slug!;
+    const shopId = this.shopContext.shopId;
+    if (shopId == null) {
+      this.error = this.l.messages.orderFailed;
+      return;
+    }
+
     this.isSubmitting = true;
     this.error = '';
 
     const value = this.form.getRawValue();
-    this.storeService.createOrder({
+    this.storeService.createOrder(slug, {
       customer_name: value.customer_name!.trim(),
+      customer_surname: value.customer_surname!.trim(),
       customer_email: value.customer_email!.trim(),
-      customer_phone: value.customer_phone?.trim() || null,
+      customer_phone: value.customer_phone!.trim(),
+      postal_code: value.postal_code!.trim(),
+      city: value.city!.trim(),
+      street_address: value.street_address!.trim(),
       items: this.lines.map(line => ({
         product_id: line.product.id!,
         quantity: line.quantity,
+        product_size_id: line.product_size_id ?? null,
       })),
     }).subscribe({
       next: order => {
         this.cartService.clear();
-        this.router.navigate(['/order-confirmation', order.id]);
+        this.router.navigate(this.shopContext.link('order-confirmation', String(order.id)), {
+          queryParams: {status: order.status},
+        });
       },
       error: err => {
         this.error = err?.error?.message || this.l.messages.orderFailed;
         this.isSubmitting = false;
       },
     });
+  }
+
+  fieldError(control: AbstractControl | null): boolean {
+    return !!control && control.touched && control.invalid;
   }
 
   lineTotal(line: CartLine): number {

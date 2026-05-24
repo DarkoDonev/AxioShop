@@ -8,6 +8,10 @@ export const newPasswordMatchValidator = (control: AbstractControl): ValidationE
   return fieldsMatchValidator('new_password', 'repeat_password')(control);
 };
 
+export const ownerPasswordMatchValidator = (control: AbstractControl): ValidationErrors | null => {
+  return fieldsMatchValidator('owner_password', 'owner_repeat_password')(control);
+};
+
 const fieldsMatchValidator = (passwordField: string, repeatField: string) => (control: AbstractControl): ValidationErrors | null => {
   const password = control.get(passwordField)?.value;
   const repeatPassword = control.get(repeatField)?.value;

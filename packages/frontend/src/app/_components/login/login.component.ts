@@ -3,7 +3,9 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AppUiService} from '../../_services/app-ui.service';
 import {AuthService} from '../../_services/auth.service';
+import {StorefrontContextService} from '../../_services/storefront-context.service';
 import {TokenStorageService} from '../../_services/token-storage.service';
+import {PushNotificationsService} from '../../_services/push-notifications.service';
 
 @Component({
   selector: 'app-login',
@@ -23,7 +25,9 @@ export class LoginComponent {
     private tokenStorageService: TokenStorageService,
     private router: Router,
     private route: ActivatedRoute,
+    private shopContext: StorefrontContextService,
     readonly appUi: AppUiService,
+    private pushNotificationsService: PushNotificationsService,
   ) {
   }
 
@@ -35,10 +39,16 @@ export class LoginComponent {
       return;
     }
 
+    const shopSlug = this.shopSlug;
+    if (!shopSlug) {
+      this.loginError = this.appUi.ui.auth.login.failed;
+      return;
+    }
+
     const {email, password} = this.loginForm.getRawValue();
     this.isLoggingIn = true;
 
-    this.authService.login(email, password).subscribe({
+    this.authService.loginForShop(shopSlug, email, password).subscribe({
       next: response => {
         this.tokenStorageService.saveToken(response.accessToken);
         this.tokenStorageService.saveRefreshToken(response.refreshToken);
@@ -47,7 +57,9 @@ export class LoginComponent {
           accessToken: response.accessToken,
         });
         this.isLoggingIn = false;
-        this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('redirectURL') || this.getHomePath());
+        void this.pushNotificationsService.syncWhenLoggedIn();
+        const redirect = this.route.snapshot.queryParamMap.get('redirectURL');
+        this.router.navigateByUrl(redirect || this.shopContext.link().join('/'));
       },
       error: error => {
         this.loginError = error?.error?.message || this.appUi.ui.auth.login.failed;
@@ -56,13 +68,7 @@ export class LoginComponent {
     });
   }
 
-  private getHomePath() {
-    if (this.tokenStorageService.hasRole('admin')) {
-      return '/admin/dashboard';
-    }
-    if (this.tokenStorageService.hasRole('shop')) {
-      return '/shop/dashboard';
-    }
-    return '/';
+  private get shopSlug(): string | null {
+    return this.shopContext.slug ?? this.route.parent?.snapshot.paramMap.get('shopSlug') ?? null;
   }
 }

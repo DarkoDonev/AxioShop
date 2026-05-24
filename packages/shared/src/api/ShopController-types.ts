@@ -1,3 +1,4 @@
+import {ShopOrderFulfillmentFilter} from '../data/order-fulfillment';
 import {ICategory} from '../db-models/ICategory';
 import {IOrder, OrderStatus} from '../db-models/IOrder';
 import {IOrderItem} from '../db-models/IOrderItem';
@@ -13,6 +14,55 @@ export interface ShopStatsResponse {
     totalCategories: number;
     totalOrders: number;
     pendingOrders: number;
+    /** pending + confirmed + processing — not yet sent to cargo */
+    ordersToShip: number;
+    /** status shipped — on the way to customer */
+    ordersInTransit: number;
+    ordersToday: number;
+    ordersThisWeek: number;
+    recentOrders: OrderListItem[];
+    lowStockItems: LowStockItem[];
+}
+
+export interface LowStockItem {
+    productId: number;
+    productName: string;
+    sizeLabel: string;
+    stock: number;
+}
+
+export interface ShopContextResponse {
+    shopId: number;
+    slug: string;
+    name: string;
+    logoUrl: string | null;
+    accentColor: string | null;
+    siteName: string;
+    storeUrl: string;
+    shareUrl: string;
+}
+
+export interface UpdateShopBrandingBody {
+    slug?: string;
+    name?: string;
+    accent_color?: string | null;
+}
+
+export interface ShopOrderListQuery {
+    status?: OrderStatus;
+    fulfillment?: ShopOrderFulfillmentFilter;
+    dateFrom?: string;
+    dateTo?: string;
+    search?: string;
+}
+
+export interface UpdateOrderShopNoteBody {
+    shop_note: string | null;
+}
+
+export interface BulkUpdateProductsBody {
+    product_ids: number[];
+    active: boolean;
 }
 
 export interface UpdateShopProfileBody {
@@ -37,6 +87,11 @@ export interface UpdateCategoryBody {
     active?: boolean;
 }
 
+export interface ProductSizeBody {
+    size_label: string;
+    stock: number;
+}
+
 export interface CreateProductBody {
     name: string;
     category_id: number;
@@ -44,6 +99,7 @@ export interface CreateProductBody {
     price: number;
     discount_price?: number | null;
     active?: boolean;
+    sizes?: ProductSizeBody[];
 }
 
 export interface UpdateProductBody {
@@ -53,6 +109,7 @@ export interface UpdateProductBody {
     price?: number;
     discount_price?: number | null;
     active?: boolean;
+    sizes?: ProductSizeBody[];
 }
 
 export interface UpdateOrderStatusBody {

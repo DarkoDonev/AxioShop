@@ -5,6 +5,8 @@
 export const environment = {
   production: false,
   apiUrl: 'http://localhost:3500/api',
+  siteUrl: 'http://localhost:4200',
+  vapidPublicKey: 'BN11xHW6mFdXySV9CJHukSOBubxgvdC4tZfsxLSCYGadGzfEqT7rTk-7E-KG6q1mLHDbCfSr7iR-LLwOjywm_RY',
 };
 
 /*

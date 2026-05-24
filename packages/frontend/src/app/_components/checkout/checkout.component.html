@@ -1,7 +1,7 @@
 <nav class="shop-breadcrumb">
-  <a routerLink="/">{{ l.store.breadcrumbHome }}</a>
+  <a [routerLink]="'' | shopLink">{{ l.store.breadcrumbHome }}</a>
   <span>/</span>
-  <a routerLink="/cart">{{ l.cart.breadcrumb }}</a>
+  <a [routerLink]="'cart' | shopLink">{{ l.cart.breadcrumb }}</a>
   <span>/</span>
   <span class="text-zinc-900">{{ l.checkout.breadcrumb }}</span>
 </nav>
@@ -16,20 +16,65 @@
     <div class="rounded-2xl border border-zinc-200 p-6 sm:p-8">
       <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900">{{ l.checkout.contactTitle }}</h2>
       <div class="mt-6 space-y-5">
-        <div>
-          <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="customerName">{{ l.checkout.fullName }}</label>
-          <input id="customerName" class="shop-input" formControlName="customer_name" />
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="customerName">{{ l.checkout.firstName }}</label>
+            <input id="customerName" class="shop-input" formControlName="customer_name" autocomplete="given-name" />
+            <p *ngIf="fieldError(form.controls.customer_name)" class="mt-1 text-xs text-red-600">{{ l.checkout.fieldRequired }}</p>
+          </div>
+          <div>
+            <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="customerSurname">{{ l.checkout.lastName }}</label>
+            <input id="customerSurname" class="shop-input" formControlName="customer_surname" autocomplete="family-name" />
+            <p *ngIf="fieldError(form.controls.customer_surname)" class="mt-1 text-xs text-red-600">{{ l.checkout.fieldRequired }}</p>
+          </div>
         </div>
         <div>
           <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="customerEmail">{{ l.checkout.email }}</label>
-          <input id="customerEmail" type="email" class="shop-input" formControlName="customer_email" />
+          <input id="customerEmail" type="email" class="shop-input" formControlName="customer_email" autocomplete="email" />
+          <p *ngIf="fieldError(form.controls.customer_email)" class="mt-1 text-xs text-red-600">{{ l.checkout.fieldRequired }}</p>
         </div>
         <div>
           <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="customerPhone">{{ l.checkout.phone }}</label>
-          <input id="customerPhone" class="shop-input" formControlName="customer_phone" />
+          <input id="customerPhone" type="tel" class="shop-input" formControlName="customer_phone" autocomplete="tel" />
+          <p *ngIf="fieldError(form.controls.customer_phone)" class="mt-1 text-xs text-red-600">{{ l.checkout.fieldRequired }}</p>
         </div>
       </div>
     </div>
+
+    <div class="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-6 sm:p-8">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900">{{ l.checkout.paymentTitle }}</h2>
+      <div class="mt-4 flex items-start gap-3">
+        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-100 text-accent-700" aria-hidden="true">€</span>
+        <div>
+          <p class="font-semibold text-zinc-900">{{ l.checkout.paymentMethod }}</p>
+          <p class="mt-1 text-sm text-zinc-600">{{ l.checkout.paymentCodNote }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 rounded-2xl border border-zinc-200 p-6 sm:p-8">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900">{{ l.checkout.deliveryTitle }}</h2>
+      <div class="mt-6 space-y-5">
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="postalCode">{{ l.checkout.postalCode }}</label>
+            <input id="postalCode" class="shop-input" formControlName="postal_code" autocomplete="postal-code" />
+            <p *ngIf="fieldError(form.controls.postal_code)" class="mt-1 text-xs text-red-600">{{ l.checkout.fieldRequired }}</p>
+          </div>
+          <div>
+            <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="city">{{ l.checkout.city }}</label>
+            <input id="city" class="shop-input" formControlName="city" autocomplete="address-level2" />
+            <p *ngIf="fieldError(form.controls.city)" class="mt-1 text-xs text-red-600">{{ l.checkout.fieldRequired }}</p>
+          </div>
+        </div>
+        <div>
+          <label class="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500" for="streetAddress">{{ l.checkout.street }}</label>
+          <input id="streetAddress" class="shop-input" formControlName="street_address" autocomplete="street-address" />
+          <p *ngIf="fieldError(form.controls.street_address)" class="mt-1 text-xs text-red-600">{{ l.checkout.fieldRequired }}</p>
+        </div>
+      </div>
+    </div>
+
     <button type="submit" class="shop-btn-primary mt-6 w-full sm:w-auto sm:min-w-[280px]" [disabled]="isSubmitting">
       {{ isSubmitting ? l.checkout.processing : l.checkout.placeOrder }}
     </button>
@@ -39,7 +84,10 @@
     <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900">{{ l.checkout.yourOrder }}</h2>
     <ul class="mt-6 max-h-64 space-y-4 overflow-y-auto">
       <li *ngFor="let line of lines" class="flex justify-between gap-3 text-sm">
-        <span class="text-zinc-600">{{ line.product.name }} × {{ line.quantity }}</span>
+        <span class="text-zinc-600">
+          {{ line.product.name }}<ng-container *ngIf="line.size_label"> ({{ l.cart.size }}: {{ line.size_label }})</ng-container>
+          × {{ line.quantity }}
+        </span>
         <span class="shrink-0 font-medium text-zinc-900">{{ formatPrice(lineTotal(line)) }}</span>
       </li>
     </ul>

@@ -11,7 +11,7 @@ import {newPasswordMatchValidator} from '../../utils/form-validators';
   templateUrl: './shop-settings.component.html',
 })
 export class ShopSettingsComponent implements OnInit {
-  activeTab: 'profile' | 'storefront' = 'profile';
+  activeTab: 'profile' | 'branding' | 'storefront' = 'profile';
   profile: IUser | null = null;
   isLoadingProfile = true;
   isSavingProfile = false;

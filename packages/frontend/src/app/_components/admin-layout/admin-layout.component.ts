@@ -19,6 +19,7 @@ export class AdminLayoutComponent {
     const nav = this.appUi.ui.layout.admin.nav;
     return [
       {label: nav.dashboard, path: '/admin/dashboard', icon: 'chart'},
+      {label: nav.shops, path: '/admin/shops', icon: 'store'},
       {label: nav.users, path: '/admin/users', icon: 'users'},
       {label: nav.settings, path: '/admin/settings', icon: 'settings'},
     ];

@@ -7,9 +7,10 @@ import User from "../sequelize/models/User";
 import bcrypt from "bcryptjs";
 
 
-interface TokenData {
+export interface TokenData {
     id: number;
     email: string;
+    shopId?: number;
 }
 
 export async function getParsedToken(token: string): Promise<TokenData | null> {
@@ -18,13 +19,19 @@ export async function getParsedToken(token: string): Promise<TokenData | null> {
     }))
 }
 
-export function createToken(user: IUser) {
-    let tokenData = {id: user.id, email: user.email} as TokenData;
+export function createToken(user: IUser, shopId?: number) {
+    const tokenData: TokenData = {id: user.id!, email: user.email};
+    if (shopId != null) {
+        tokenData.shopId = shopId;
+    }
     return jwt.sign(tokenData, process.env['JWT_SECRET_KEY']!, {expiresIn: '2h'});
 }
 
-export function createRefreshToken(user: IUser) {
-    let refreshTokenData = {id: user.id, email: user.email} as TokenData;
+export function createRefreshToken(user: IUser, shopId?: number) {
+    const refreshTokenData: TokenData = {id: user.id!, email: user.email};
+    if (shopId != null) {
+        refreshTokenData.shopId = shopId;
+    }
     return jwt.sign(refreshTokenData, process.env['JWT_REFRESH_TOKEN_KEY']!, {expiresIn: '3h'});
 }
 

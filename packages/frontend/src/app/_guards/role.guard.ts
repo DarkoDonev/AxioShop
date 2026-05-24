@@ -7,7 +7,7 @@ import {TokenStorageService} from '../_services/token-storage.service';
 export class RoleGuard implements CanActivate {
   constructor(
     private router: Router,
-    private tokenStorageService: TokenStorageService
+    private tokenStorageService: TokenStorageService,
   ) {
   }
 
@@ -15,9 +15,14 @@ export class RoleGuard implements CanActivate {
     const allowedRoles = route.data['roles'] as UserRoleName[] | undefined;
 
     if (!this.tokenStorageService.isLoggedIn()) {
-      this.router.navigate(['/login'], {
-        queryParams: {redirectURL: state.url},
-      });
+      const shopSlug = this.findShopSlug(route);
+      if (shopSlug) {
+        this.router.navigate(['/s', shopSlug, 'login'], {
+          queryParams: {redirectURL: state.url},
+        });
+      } else {
+        this.router.navigate(['/']);
+      }
       return false;
     }
 
@@ -27,6 +32,18 @@ export class RoleGuard implements CanActivate {
 
     this.router.navigate([this.getHomePath()]);
     return false;
+  }
+
+  private findShopSlug(route: ActivatedRouteSnapshot): string | null {
+    let current: ActivatedRouteSnapshot | null = route;
+    while (current) {
+      const slug = current.paramMap.get('shopSlug');
+      if (slug) {
+        return slug;
+      }
+      current = current.parent;
+    }
+    return null;
   }
 
   private getHomePath() {
@@ -39,4 +56,3 @@ export class RoleGuard implements CanActivate {
     return '/';
   }
 }
-

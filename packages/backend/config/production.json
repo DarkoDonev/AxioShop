@@ -8,5 +8,10 @@
     "host": "axioshop-redis",
     "port": "6379"
   },
-  "LUCENE_HOST": "http://lucene:8080"
+  "LUCENE_HOST": "http://lucene:8080",
+  "pushNotifications": {
+    "vapidSubject": "mailto:no-reply@axioshop.local",
+    "vapidPublicKey": "",
+    "vapidPrivateKey": ""
+  }
 }

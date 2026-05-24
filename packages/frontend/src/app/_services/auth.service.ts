@@ -28,8 +28,24 @@ export class AuthService {
     ) as Observable<SigninResponse>;
   }
 
+  loginForShop(shopSlug: string, email: string, password: string): Observable<SigninResponse> {
+    return this.http.post(
+      `${environment.apiUrl}/s/${shopSlug}/auth/signin`,
+      {email, password},
+      httpOptions,
+    ) as Observable<SigninResponse>;
+  }
+
   register(newUser: SignupBody) {
     return this.http.post<void>(AUTH_API + 'signup', newUser, httpOptions);
+  }
+
+  registerForShop(shopSlug: string, newUser: SignupBody): Observable<SigninResponse> {
+    return this.http.post(
+      `${environment.apiUrl}/s/${shopSlug}/auth/signup`,
+      newUser,
+      httpOptions,
+    ) as Observable<SigninResponse>;
   }
 
   isExistingMail(newEmail: string): Observable<boolean> {

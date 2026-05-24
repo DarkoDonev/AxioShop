@@ -4,7 +4,11 @@ import {filter, Subscription} from 'rxjs';
 import {StorefrontLabels} from '@shared/data/storefront-labels';
 import {AppUiService} from './_services/app-ui.service';
 import {StorefrontLabelsService} from './_services/storefront-labels.service';
+import {StorefrontContextService} from './_services/storefront-context.service';
 import {TokenStorageService} from './_services/token-storage.service';
+import {PushNotificationsService} from './_services/push-notifications.service';
+import {UpdateService} from './_services/update.service';
+import {AppBadgeService} from './_services/app-badge.service';
 
 @Component({
   selector: 'app-root',
@@ -14,13 +18,19 @@ export class AppComponent implements OnInit, OnDestroy {
   title = 'AxioShop';
   isAdminRoute = false;
   isShopRoute = false;
+  isShopStorefront = false;
+  isDirectory = false;
   private subscriptions = new Subscription();
 
   constructor(
     private router: Router,
     private tokenStorageService: TokenStorageService,
     private labelsService: StorefrontLabelsService,
+    private shopContext: StorefrontContextService,
     readonly appUi: AppUiService,
+    private pushNotificationsService: PushNotificationsService,
+    private updateService: UpdateService,
+    private appBadgeService: AppBadgeService,
   ) {
     this.subscriptions.add(
       this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
@@ -32,13 +42,12 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscriptions.add(
-      this.labelsService.locale$.subscribe(locale => {
+      this.labelsService.locale$.subscribe(() => {
         document.documentElement.lang = 'mk';
       }),
     );
-    if (this.showStorefrontChrome) {
-      this.labelsService.loadFromStore().subscribe();
-    }
+
+    void this.pushNotificationsService.syncWhenLoggedIn();
   }
 
   ngOnDestroy(): void {
@@ -50,8 +59,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private updateRouteFlags(): void {
-    this.isAdminRoute = this.router.url.startsWith('/admin');
-    this.isShopRoute = this.router.url.startsWith('/shop');
+    const url = this.router.url.split('?')[0];
+    this.isAdminRoute = url.startsWith('/admin');
+    this.isShopRoute = url.startsWith('/shop');
+    this.isDirectory = url === '/' || url === '';
+    this.isShopStorefront = url.startsWith('/s/');
   }
 
   get isLoggedIn() {
@@ -71,21 +83,29 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   get showStorefrontChrome() {
-    return !this.isAdmin && !this.isShop;
+    return this.isShopStorefront;
   }
 
-  get homePath() {
+  get showDirectoryLayout() {
+    return this.isDirectory;
+  }
+
+  get homePath(): string[] {
     if (this.isAdmin) {
-      return '/admin/dashboard';
+      return ['/admin/dashboard'];
     }
     if (this.isShop) {
-      return '/shop/dashboard';
+      return ['/shop/dashboard'];
     }
-    return '/';
+    if (this.shopContext.slug) {
+      return this.shopContext.link();
+    }
+    return ['/'];
   }
 
   logout() {
     this.tokenStorageService.signOut();
-    this.router.navigate(['/']);
+    const slug = this.shopContext.slug;
+    this.router.navigate(slug ? this.shopContext.link() : ['/']);
   }
 }

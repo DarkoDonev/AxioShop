@@ -1,6 +1,10 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
+import {ProductSizeBody} from '@shared/api/ShopController-types';
+import {IProductSize} from '@shared/db-models/IProductSize';
+import {AppUiService} from '../../_services/app-ui.service';
+import {ShopContextService} from '../../_services/shop-context.service';
 import {ShopService} from '../../_services/shop.service';
 import {ICategory} from '@shared/db-models/ICategory';
 import {IProduct} from '@shared/db-models/IProduct';
@@ -30,14 +34,26 @@ export class ShopProductDetailComponent implements OnInit {
     active: new FormControl(true, {nonNullable: true}),
   });
 
+  sizeRows = new FormArray<FormGroup<{
+    size_label: FormControl<string>;
+    stock: FormControl<number>;
+  }>>([]);
+
   constructor(
     private shopService: ShopService,
+    private shopContext: ShopContextService,
     private route: ActivatedRoute,
     private router: Router,
+    readonly appUi: AppUiService,
   ) {
   }
 
+  get pd() {
+    return this.appUi.ui.shop.productDetail;
+  }
+
   ngOnInit(): void {
+    this.shopContext.load().subscribe({error: () => undefined});
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!id) {
       this.router.navigate(['/shop/catalog']);
@@ -97,6 +113,34 @@ export class ShopProductDetailComponent implements OnInit {
       discount_price: product.discount_price ?? null,
       active: product.active,
     });
+    this.rebuildSizeRows(product.sizes ?? []);
+  }
+
+  addSizeRow(label = '', stock = 0): void {
+    this.sizeRows.push(new FormGroup({
+      size_label: new FormControl(label, {nonNullable: true}),
+      stock: new FormControl(stock, {nonNullable: true, validators: [Validators.min(0)]}),
+    }));
+  }
+
+  removeSizeRow(index: number): void {
+    this.sizeRows.removeAt(index);
+  }
+
+  private rebuildSizeRows(sizes: IProductSize[]): void {
+    this.sizeRows.clear();
+    for (const size of sizes) {
+      this.addSizeRow(size.size_label, size.stock);
+    }
+  }
+
+  private sizesPayload(): ProductSizeBody[] {
+    return this.sizeRows.getRawValue()
+      .filter(row => row.size_label?.trim())
+      .map(row => ({
+        size_label: row.size_label.trim(),
+        stock: Math.max(0, Math.floor(Number(row.stock))),
+      }));
   }
 
   onImageSelected(event: Event): void {
@@ -123,6 +167,7 @@ export class ShopProductDetailComponent implements OnInit {
       price: Number(raw.price),
       discount_price: raw.discount_price != null ? Number(raw.discount_price) : null,
       active: raw.active,
+      sizes: this.sizesPayload(),
     };
 
     this.isSaving = true;
@@ -188,6 +233,15 @@ export class ShopProductDetailComponent implements OnInit {
         this.isDeleting = false;
       },
     });
+  }
+
+  previewOnStorefront(): void {
+    const slug = this.shopContext.snapshot?.slug;
+    if (!slug || !this.product?.id) {
+      return;
+    }
+    const path = `/s/${slug}/products/${this.product.id}`;
+    window.open(path, '_blank', 'noopener,noreferrer');
   }
 
   formatPrice(value: number): string {

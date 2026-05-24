@@ -28,7 +28,7 @@
 
     <p class="mt-4 text-center text-sm text-zinc-600">
       {{ appUi.ui.auth.login.noAccount }}
-      <a routerLink="/register" class="font-semibold text-brand-600 hover:text-brand-700">{{ appUi.ui.auth.login.registerLink }}</a>
+      <a [routerLink]="'register' | shopLink" class="font-semibold text-brand-600 hover:text-brand-700">{{ appUi.ui.auth.login.registerLink }}</a>
     </p>
   </form>
 </div>

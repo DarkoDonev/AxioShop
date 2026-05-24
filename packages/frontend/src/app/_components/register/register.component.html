@@ -54,7 +54,7 @@
 
     <p class="mt-4 text-center text-sm text-zinc-600">
       {{ appUi.ui.auth.register.hasAccount }}
-      <a routerLink="/login" class="font-semibold text-brand-600 hover:text-brand-700">{{ appUi.ui.auth.register.loginLink }}</a>
+      <a [routerLink]="'login' | shopLink" class="font-semibold text-brand-600 hover:text-brand-700">{{ appUi.ui.auth.register.loginLink }}</a>
     </p>
   </form>
 </div>

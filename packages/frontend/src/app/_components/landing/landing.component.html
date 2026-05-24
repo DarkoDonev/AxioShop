@@ -4,8 +4,8 @@
     <h1 class="mt-3 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">{{ l.brand.siteName }}</h1>
     <p class="mt-4 max-w-md text-base leading-relaxed text-zinc-300 sm:text-lg">{{ l.hero.subtitle }}</p>
     <div class="mt-8 flex flex-wrap gap-3">
-      <a routerLink="/store" class="shop-btn-primary bg-white text-zinc-900 hover:bg-zinc-100 focus:ring-white">{{ l.hero.ctaPrimary }}</a>
-      <a routerLink="/store" class="shop-btn border border-white/30 text-white hover:bg-white/10 focus:ring-white">{{ l.hero.ctaSecondary }}</a>
+      <a [routerLink]="'store' | shopLink" class="shop-btn-primary bg-white text-zinc-900 hover:bg-zinc-100 focus:ring-white">{{ l.hero.ctaPrimary }}</a>
+      <a [routerLink]="'store' | shopLink" class="shop-btn border border-white/30 text-white hover:bg-white/10 focus:ring-white">{{ l.hero.ctaSecondary }}</a>
     </div>
   </div>
   <div *ngIf="heroProduct" class="relative cursor-pointer bg-zinc-100" (click)="viewProduct(heroProduct)">
@@ -50,7 +50,7 @@
         <p class="shop-eyebrow">{{ l.sections.categories.eyebrow }}</p>
         <h2 class="shop-section-title">{{ l.sections.categories.title }}</h2>
       </div>
-      <a routerLink="/store" class="text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline">{{ l.sections.categories.viewAll }}</a>
+      <a [routerLink]="'store' | shopLink" class="text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline">{{ l.sections.categories.viewAll }}</a>
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <button *ngFor="let category of spotlightCategories; let i = index" type="button" class="category-tile bg-gradient-to-br" [ngClass]="categoryGradient(i)" (click)="browseCategory(category.id!)">
@@ -92,7 +92,7 @@
         <h2 class="mt-2 text-2xl font-bold sm:text-3xl">{{ l.sections.promo.title }}</h2>
         <p class="mt-2 text-sm text-zinc-400">{{ l.sections.promo.subtitle }}</p>
       </div>
-      <a routerLink="/store" class="shop-btn-primary shrink-0 bg-white text-zinc-900 hover:bg-zinc-100">{{ l.sections.promo.cta }}</a>
+      <a [routerLink]="'store' | shopLink" class="shop-btn-primary shrink-0 bg-white text-zinc-900 hover:bg-zinc-100">{{ l.sections.promo.cta }}</a>
     </div>
   </section>
 

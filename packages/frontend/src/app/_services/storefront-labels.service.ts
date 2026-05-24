@@ -15,6 +15,10 @@ import {
   normalizeStoreDelivery,
   StoreDeliverySettings,
 } from '@shared/data/store-delivery';
+import {
+  DEFAULT_STORE_ORDER_SETTINGS,
+  StoreOrderSettings,
+} from '@shared/data/store-order-settings';
 import {DEFAULT_STORE_LOCALE, StoreLocale} from '@shared/data/store-locale';
 import {
   StorefrontSettingsResponse,
@@ -33,9 +37,11 @@ export class StorefrontLabelsService {
   private readonly labelsSubject = new BehaviorSubject<StorefrontLabels>(DEFAULT_STOREFRONT_LABELS);
   private readonly localeSubject = new BehaviorSubject<StoreLocale>(DEFAULT_STORE_LOCALE);
   private readonly deliverySubject = new BehaviorSubject<StoreDeliverySettings>(DEFAULT_STORE_DELIVERY);
+  private readonly orderSettingsSubject = new BehaviorSubject<StoreOrderSettings>(DEFAULT_STORE_ORDER_SETTINGS);
   readonly labels$ = this.labelsSubject.asObservable();
   readonly locale$ = this.localeSubject.asObservable();
   readonly delivery$ = this.deliverySubject.asObservable();
+  readonly orderSettings$ = this.orderSettingsSubject.asObservable();
 
   constructor(private http: HttpClient) {
   }
@@ -56,6 +62,10 @@ export class StorefrontLabelsService {
     return deliveryCharge(this.delivery);
   }
 
+  get orderSettings(): StoreOrderSettings {
+    return this.orderSettingsSubject.value;
+  }
+
   loadFromStore(): Observable<StorefrontLabels> {
     return this.http.get<StoreInfoResponse>(environment.apiUrl + '/store/info').pipe(
       map(info => this.applyStoreInfo(info)),
@@ -63,6 +73,7 @@ export class StorefrontLabelsService {
       catchError(() => {
         this.localeSubject.next(DEFAULT_STORE_LOCALE);
         this.deliverySubject.next(DEFAULT_STORE_DELIVERY);
+        this.orderSettingsSubject.next(DEFAULT_STORE_ORDER_SETTINGS);
         this.labelsSubject.next(DEFAULT_STOREFRONT_LABELS);
         return of(DEFAULT_STOREFRONT_LABELS);
       }),
@@ -105,6 +116,7 @@ export class StorefrontLabelsService {
     const locale = info.locale ?? DEFAULT_STORE_LOCALE;
     this.localeSubject.next(locale);
     this.deliverySubject.next(normalizeStoreDelivery(info.delivery));
+    this.orderSettingsSubject.next(info.orderSettings ?? DEFAULT_STORE_ORDER_SETTINGS);
     return mergeStorefrontLabels({
       ...info.labels,
       brand: {
@@ -117,6 +129,7 @@ export class StorefrontLabelsService {
   private applySettings(settings: StorefrontSettingsResponse): void {
     this.localeSubject.next(settings.locale);
     this.deliverySubject.next(normalizeStoreDelivery(settings.delivery));
+    this.orderSettingsSubject.next(settings.orderSettings ?? DEFAULT_STORE_ORDER_SETTINGS);
     this.labelsSubject.next(settings.labels);
   }
 }

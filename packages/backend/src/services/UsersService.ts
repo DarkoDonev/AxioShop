@@ -8,8 +8,13 @@ import {encryptPassword} from "../utils/encrypt-password";
 import sequelizeConnection from "../sequelize";
 import user_roles from "../sequelize/models/UserRole";
 import {comparePassword, createRefreshToken, createToken} from "../utils/jwtUtils";
+import {ShopCustomersService} from "./ShopCustomersService";
+import shops from "../sequelize/models/Shop";
+import {slugify} from "../utils/slugify";
 
 export class UsersService {
+    private shopCustomersService = new ShopCustomersService();
+
     public async getAllUsers() {
         const foundUsers = await users.findAll({
             include: [
@@ -62,6 +67,34 @@ export class UsersService {
         };
     }
 
+    public async signinForShop(shopId: number, email: string, password: string) {
+        const result = await this.signin(email, password);
+        const user = result.user as any;
+        const isCustomer = (user.roles || []).some((role: {name: string}) => role.name === 'customer');
+        if (!isCustomer) {
+            throw new HttpError(403, 'only customer accounts can sign in to the storefront');
+        }
+
+        await this.shopCustomersService.assertMembership(shopId, user.id);
+        const accessToken = createToken(user, shopId);
+        const refreshToken = createRefreshToken(user, shopId);
+        return {user, accessToken, refreshToken};
+    }
+
+    public async signupForShop(
+        shopId: number,
+        body: Pick<CreateUserBody, 'name' | 'surname' | 'email' | 'password' | 'mobile_phone'>,
+    ) {
+        const created = await this.createUser({
+            ...body,
+            role: 'customer',
+        });
+        await this.shopCustomersService.linkCustomer(shopId, created.id!);
+        const accessToken = createToken(created, shopId);
+        const refreshToken = createRefreshToken(created, shopId);
+        return {user: created, accessToken, refreshToken};
+    }
+
     public async createUser(body: CreateUserBody) {
         if (!body?.name || !body?.surname || !body?.email || !body?.password || !body?.mobile_phone || !body?.role) {
             throw new HttpError(400, 'name, surname, email, password, mobile_phone, and role are required');
@@ -109,6 +142,21 @@ export class UsersService {
                 {idUser: createdUser.id, idRole: role.id},
                 {transaction},
             );
+
+            if (body.role === 'shop') {
+                const baseSlug = slugify(`${name}-${surname}`);
+                let slug = baseSlug;
+                let suffix = 1;
+                while (await shops.findOne({where: {slug}, transaction})) {
+                    slug = `${baseSlug}-${suffix++}`;
+                }
+                await shops.create({
+                    slug,
+                    name: `${name} ${surname}`.trim(),
+                    owner_user_id: createdUser.id,
+                    active: true,
+                }, {transaction});
+            }
 
             const userWithRoles = await users.findByPk(createdUser.id, {
                 include: [

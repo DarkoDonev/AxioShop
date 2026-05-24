@@ -29,7 +29,17 @@
             "assets": [
               "src/favicon.ico",
               "src/assets",
-              "src/db-assets"
+              "src/db-assets",
+              {
+                "glob": "**/*",
+                "input": "public",
+                "output": "/public"
+              },
+              {
+                "glob": "custom-sw.js",
+                "input": "src",
+                "output": "/"
+              }
             ],
             "styles": [
               "src/tailwind.css",
@@ -62,7 +72,9 @@
               "optimization": true,
               "outputPath": "dist/axioshop-frontend",
               "sourceMap": false,
-              "extractLicenses": true
+              "extractLicenses": true,
+              "serviceWorker": true,
+              "ngswConfigPath": "ngsw-config.json"
             },
             "test": {
               "budgets": [
@@ -87,7 +99,9 @@
               "optimization": true,
               "outputPath": "dist/axioshop-frontend",
               "sourceMap": false,
-              "extractLicenses": true
+              "extractLicenses": true,
+              "serviceWorker": true,
+              "ngswConfigPath": "ngsw-config.json"
             },
             "development": {
               "buildOptimizer": false,

@@ -21,7 +21,9 @@
     "seed-catalog": "NODE_ENV=development ts-node src/scripts/seed-catalog.ts",
     "seed-catalog-win": "ts-node src/scripts/seed-catalog.ts",
     "remove-duplicates": "node --inspect=5858 -r ts-node/register src/scripts/RemoveDuplicateInstitutionFunctions.ts",
-    "build": "tsc --build"
+    "build": "tsc --build",
+    "start-push-worker": "NODE_ENV=development node -r ts-node/register redis/bullMQ/workers/PushNotificationWorker.ts",
+    "start-push-worker-production": "NODE_ENV=production node redis/bullMQ/workers/PushNotificationWorker.js"
   },
   "keywords": [],
   "author": "",
@@ -32,6 +34,7 @@
     "@types/cors": "^2.8.17",
     "@types/morgan": "^1.9.9",
     "@types/multer": "^1.4.11",
+    "@types/web-push": "^3.6.4",
     "archiver": "^7.0.1",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.20.2",
@@ -55,7 +58,8 @@
     "sequelize": "^6.37.3",
     "sequelize-typescript": "^2.1.6",
     "start": "^5.1.0",
-    "typescript-logging": "^1.0.1"
+    "typescript-logging": "^1.0.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",

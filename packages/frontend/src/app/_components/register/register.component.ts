@@ -1,7 +1,10 @@
 import {Component} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {ActivatedRoute, Router} from '@angular/router';
 import {AppUiService} from '../../_services/app-ui.service';
 import {AuthService} from '../../_services/auth.service';
+import {StorefrontContextService} from '../../_services/storefront-context.service';
+import {TokenStorageService} from '../../_services/token-storage.service';
 import {passwordMatchValidator} from '../../utils/form-validators';
 
 @Component({
@@ -24,6 +27,10 @@ export class RegisterComponent {
 
   constructor(
     private authService: AuthService,
+    private tokenStorageService: TokenStorageService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private shopContext: StorefrontContextService,
     readonly appUi: AppUiService,
   ) {
   }
@@ -37,15 +44,25 @@ export class RegisterComponent {
       return;
     }
 
+    const shopSlug = this.shopContext.slug ?? this.route.parent?.snapshot.paramMap.get('shopSlug');
+    if (!shopSlug) {
+      this.registrationError = this.appUi.ui.auth.register.failed;
+      return;
+    }
+
     this.isRegistering = true;
     const {repeat_password, ...user} = this.registrationForm.getRawValue();
-    this.authService.register({
-      user,
-    }).subscribe({
-      next: () => {
+    this.authService.registerForShop(shopSlug, {user}).subscribe({
+      next: response => {
+        this.tokenStorageService.saveToken(response.accessToken);
+        this.tokenStorageService.saveRefreshToken(response.refreshToken);
+        this.tokenStorageService.saveUser({
+          ...response.user,
+          accessToken: response.accessToken,
+        });
         this.registrationMessage = this.appUi.ui.auth.register.success;
-        this.registrationForm.reset();
         this.isRegistering = false;
+        this.router.navigate(this.shopContext.link());
       },
       error: error => {
         this.registrationError = error?.error?.message || this.appUi.ui.auth.register.failed;

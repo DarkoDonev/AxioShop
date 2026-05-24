@@ -7,5 +7,10 @@
     "host": "axioshop-redis",
     "port": "6379"
   },
-  "LUCENE_HOST": "http://lucene:8080"
+  "LUCENE_HOST": "http://lucene:8080",
+  "pushNotifications": {
+    "vapidSubject": "mailto:no-reply@axioshop.local",
+    "vapidPublicKey": "BN11xHW6mFdXySV9CJHukSOBubxgvdC4tZfsxLSCYGadGzfEqT7rTk-7E-KG6q1mLHDbCfSr7iR-LLwOjywm_RY",
+    "vapidPrivateKey": "Waq1yBvZu_7hdh27T4fGGcfsVUTPHxjrqNykFvF08h0"
+  }
 }

@@ -1,11 +1,38 @@
-<div class="min-h-screen bg-zinc-50 lg:flex">
+<div class="min-h-screen bg-zinc-50 lg:flex" [ngStyle]="accentStyle">
   <aside class="border-b border-zinc-200 bg-white lg:fixed lg:inset-y-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
-    <div class="flex items-center justify-between px-4 py-4 lg:px-5">
-      <a routerLink="/shop/dashboard" class="text-lg font-extrabold tracking-tight text-brand-700">AxioShop</a>
-      <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">{{ appUi.ui.layout.shop.badge }}</span>
+    <div class="border-b border-zinc-100 px-4 py-4 lg:px-5">
+      <a routerLink="/shop/dashboard" class="flex items-center gap-3">
+        <span
+          *ngIf="logoUrl; else initialsBadge"
+          class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-zinc-200"
+        >
+          <img [src]="logoUrl" [alt]="displayName" class="h-full w-full object-cover" />
+        </span>
+        <ng-template #initialsBadge>
+          <span
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold text-white"
+            [style.background-color]="context?.accentColor || '#d97706'"
+          >
+            {{ displayName.charAt(0) }}
+          </span>
+        </ng-template>
+        <div class="min-w-0">
+          <p class="truncate text-base font-extrabold tracking-tight text-zinc-900">{{ displayName }}</p>
+          <p class="text-xs text-zinc-500">{{ appUi.ui.layout.shop.poweredBy }}</p>
+        </div>
+      </a>
     </div>
 
-    <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-3 lg:pb-6" aria-label="Shop navigation">
+    <div class="space-y-2 border-b border-zinc-100 px-3 py-3">
+      <button type="button" class="ui-btn-secondary w-full text-sm" (click)="previewStore()" [disabled]="!context">
+        {{ appUi.ui.layout.shop.previewStore }}
+      </button>
+      <button type="button" class="ui-btn-ghost w-full text-sm" (click)="copyShareLink()" [disabled]="!context">
+        {{ linkCopied ? appUi.ui.layout.shop.linkCopied : appUi.ui.layout.shop.copyLink }}
+      </button>
+    </div>
+
+    <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-3 lg:pb-6 lg:pt-2" aria-label="Shop navigation">
       <a
         *ngFor="let item of navItems"
         [routerLink]="item.path"
@@ -17,14 +44,21 @@
     </nav>
 
     <div class="hidden border-t border-zinc-100 p-4 lg:mt-auto lg:block">
+      <span class="mb-3 block rounded-full bg-amber-50 px-2.5 py-0.5 text-center text-xs font-semibold text-amber-800">{{ appUi.ui.layout.shop.badge }}</span>
       <button type="button" class="ui-btn-secondary w-full" (click)="logout()">{{ appUi.ui.common.logout }}</button>
     </div>
   </aside>
 
-  <div class="lg:pl-64">
+  <div class="lg:w-full lg:pl-64">
     <header class="sticky top-0 z-20 flex items-center justify-between border-b border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur sm:px-6 lg:hidden">
-      <span class="text-sm font-semibold text-zinc-700">{{ appUi.ui.layout.shop.panelTitle }}</span>
-      <button type="button" class="ui-btn-ghost px-3 py-2" (click)="logout()">{{ appUi.ui.common.logout }}</button>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-semibold text-zinc-900">{{ displayName }}</p>
+        <p class="text-xs text-zinc-500">{{ appUi.ui.layout.shop.panelTitle }}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" class="ui-btn-ghost px-2 py-1.5 text-xs" (click)="previewStore()">{{ appUi.ui.layout.shop.previewShort }}</button>
+        <button type="button" class="ui-btn-ghost px-3 py-2" (click)="logout()">{{ appUi.ui.common.logout }}</button>
+      </div>
     </header>
 
     <main class="ui-page">

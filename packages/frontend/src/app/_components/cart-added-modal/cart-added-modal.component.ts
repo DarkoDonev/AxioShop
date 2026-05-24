@@ -5,6 +5,7 @@ import {StorefrontLabels} from '@shared/data/storefront-labels';
 import {CartAddEvent, CartService} from '../../_services/cart.service';
 import {StoreService} from '../../_services/store.service';
 import {StorefrontLabelsService} from '../../_services/storefront-labels.service';
+import {StorefrontContextService} from '../../_services/storefront-context.service';
 
 @Component({
   selector: 'app-cart-added-modal',
@@ -21,6 +22,7 @@ export class CartAddedModalComponent implements OnDestroy {
     private storeService: StoreService,
     private labelsService: StorefrontLabelsService,
     private router: Router,
+    private shopContext: StorefrontContextService,
   ) {
     this.subscription = this.cartService.addedToCart$.subscribe(event => {
       this.open(event);
@@ -80,12 +82,12 @@ export class CartAddedModalComponent implements OnDestroy {
 
   viewBag(): void {
     this.close();
-    this.router.navigate(['/cart']);
+    this.router.navigate(this.shopContext.link('cart'));
   }
 
   goToCheckout(): void {
     this.close();
-    this.router.navigate(['/checkout']);
+    this.router.navigate(this.shopContext.link('checkout'));
   }
 
   onBackdropClick(event: MouseEvent): void {

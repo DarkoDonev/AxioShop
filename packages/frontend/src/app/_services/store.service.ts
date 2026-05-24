@@ -7,6 +7,9 @@ import {environment} from 'src/environments/environment';
 import {
   CreateOrderBody,
   CreateOrderResponse,
+  OrderDetailResponse,
+  OrderListItem,
+  ProductSortOption,
   StoreCategory,
   StoreInfoResponse,
 } from '@shared/api/StoreController-types';
@@ -20,13 +23,16 @@ const httpOptions = {
   providedIn: 'root',
 })
 export class StoreService {
-  private readonly storeApi = environment.apiUrl + '/store/';
   private readonly apiOrigin = environment.apiUrl.replace('/api', '');
 
   constructor(
     private http: HttpClient,
     private labelsService: StorefrontLabelsService,
   ) {
+  }
+
+  private storeApi(shopSlug: string): string {
+    return `${environment.apiUrl}/s/${shopSlug}/`;
   }
 
   getProductImageUrl(imagePath: string | null | undefined): string | null {
@@ -36,25 +42,47 @@ export class StoreService {
     return `${this.apiOrigin}/${imagePath}`;
   }
 
-  getStoreInfo(): Observable<StoreInfoResponse> {
-    return this.http.get<StoreInfoResponse>(this.storeApi + 'info');
+  getStoreInfo(shopSlug: string): Observable<StoreInfoResponse> {
+    return this.http.get<StoreInfoResponse>(this.storeApi(shopSlug) + 'info');
   }
 
-  getCategories(): Observable<StoreCategory[]> {
-    return this.http.get<StoreCategory[]>(this.storeApi + 'categories');
+  getCategories(shopSlug: string): Observable<StoreCategory[]> {
+    return this.http.get<StoreCategory[]>(this.storeApi(shopSlug) + 'categories');
   }
 
-  getProducts(categoryId?: number): Observable<IProduct[]> {
-    const query = categoryId != null ? `?categoryId=${categoryId}` : '';
-    return this.http.get<IProduct[]>(this.storeApi + 'products' + query);
+  getProducts(shopSlug: string, options?: {
+    categoryId?: number;
+    search?: string;
+    sort?: ProductSortOption;
+  }): Observable<IProduct[]> {
+    const params = new URLSearchParams();
+    if (options?.categoryId != null) {
+      params.set('categoryId', String(options.categoryId));
+    }
+    if (options?.search?.trim()) {
+      params.set('q', options.search.trim());
+    }
+    if (options?.sort) {
+      params.set('sort', options.sort);
+    }
+    const query = params.toString();
+    return this.http.get<IProduct[]>(`${this.storeApi(shopSlug)}products${query ? `?${query}` : ''}`);
   }
 
-  getProduct(id: number): Observable<IProduct> {
-    return this.http.get<IProduct>(`${this.storeApi}products/${id}`);
+  getProduct(shopSlug: string, id: number): Observable<IProduct> {
+    return this.http.get<IProduct>(`${this.storeApi(shopSlug)}products/${id}`);
   }
 
-  createOrder(body: CreateOrderBody): Observable<CreateOrderResponse> {
-    return this.http.post<CreateOrderResponse>(this.storeApi + 'orders', body, httpOptions);
+  createOrder(shopSlug: string, body: CreateOrderBody): Observable<CreateOrderResponse> {
+    return this.http.post<CreateOrderResponse>(this.storeApi(shopSlug) + 'orders', body, httpOptions);
+  }
+
+  getMyOrders(shopSlug: string): Observable<OrderListItem[]> {
+    return this.http.get<OrderListItem[]>(this.storeApi(shopSlug) + 'orders');
+  }
+
+  getMyOrder(shopSlug: string, id: number): Observable<OrderDetailResponse> {
+    return this.http.get<OrderDetailResponse>(`${this.storeApi(shopSlug)}orders/${id}`);
   }
 
   effectivePrice(product: IProduct): number {

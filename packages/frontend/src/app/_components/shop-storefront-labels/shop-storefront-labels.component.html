@@ -24,6 +24,14 @@
 
   <p class="mt-6 text-sm text-zinc-600">{{ appUi.ui.shop.storefrontLabels.customizeIntro }}</p>
 
+  <section *ngIf="labelsForm" class="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-zinc-900 p-5 text-white">
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-zinc-400">{{ appUi.ui.shop.storefrontLabels.previewTitle }}</h3>
+    <p class="mt-1 text-xs text-zinc-500">{{ appUi.ui.shop.storefrontLabels.previewHint }}</p>
+    <p class="mt-4 text-center text-xs font-medium tracking-wide">{{ labelsForm.controls.brand.controls.promoBar.value }}</p>
+    <p class="mt-6 text-2xl font-extrabold">{{ labelsForm.controls.brand.controls.siteName.value }}</p>
+    <p class="mt-2 text-sm text-zinc-400">{{ labelsForm.controls.hero.controls['subtitle'].value }}</p>
+  </section>
+
   <form class="mt-6 space-y-8" [formGroup]="labelsForm" (ngSubmit)="save()">
     <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="brand">
       <h3 class="text-base font-semibold text-zinc-900">Brand &amp; promo bar</h3>

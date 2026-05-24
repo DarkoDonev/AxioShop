@@ -43,7 +43,7 @@ export class AdminDashboardComponent implements OnInit {
 
   get quickActions() {
     const icons = ['store', 'users', 'settings'];
-    const links = ['/admin/users', '/admin/users', '/admin/settings'];
+    const links = ['/admin/shops', '/admin/users', '/admin/settings'];
     return this.appUi.ui.admin.dashboard.quickActions.map((action, i) => ({
       ...action,
       link: links[i],

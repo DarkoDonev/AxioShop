@@ -23,6 +23,8 @@ export class ShopCatalogComponent implements OnInit {
   categoryToDelete: ICategory | null = null;
   isDeletingCategory = false;
   showProductModal = false;
+  selectedProductIds = new Set<number>();
+  isBulkSaving = false;
   selectedImageFile: File | null = null;
   imagePreviewUrl: string | null = null;
 
@@ -44,6 +46,14 @@ export class ShopCatalogComponent implements OnInit {
     private router: Router,
     readonly appUi: AppUiService,
   ) {
+  }
+
+  get selectedCount(): number {
+    return this.selectedProductIds.size;
+  }
+
+  get allSelected(): boolean {
+    return this.products.length > 0 && this.products.every(p => p.id != null && this.selectedProductIds.has(p.id));
   }
 
   get c() {
@@ -93,6 +103,7 @@ export class ShopCatalogComponent implements OnInit {
   loadProducts(): void {
     if (this.selectedCategoryId == null) {
       this.products = [];
+      this.selectedProductIds.clear();
       this.isLoading = false;
       return;
     }
@@ -100,6 +111,7 @@ export class ShopCatalogComponent implements OnInit {
     this.shopService.getProducts(this.selectedCategoryId).subscribe({
       next: products => {
         this.products = products;
+        this.selectedProductIds.clear();
         this.isLoading = false;
       },
       error: err => {
@@ -113,6 +125,66 @@ export class ShopCatalogComponent implements OnInit {
     this.selectedCategoryId = categoryId;
     this.isLoading = true;
     this.loadProducts();
+  }
+
+  toggleProductSelection(productId: number | undefined, event: Event): void {
+    event.stopPropagation();
+    if (productId == null) {
+      return;
+    }
+    if (this.selectedProductIds.has(productId)) {
+      this.selectedProductIds.delete(productId);
+    } else {
+      this.selectedProductIds.add(productId);
+    }
+  }
+
+  toggleSelectAll(event: Event): void {
+    event.stopPropagation();
+    if (this.allSelected) {
+      this.selectedProductIds.clear();
+      return;
+    }
+    for (const product of this.products) {
+      if (product.id != null) {
+        this.selectedProductIds.add(product.id);
+      }
+    }
+  }
+
+  duplicateProduct(product: IProduct, event: Event): void {
+    event.stopPropagation();
+    if (!product.id) {
+      return;
+    }
+    this.shopService.duplicateProduct(product.id).subscribe({
+      next: created => {
+        this.successMessage = 'Product duplicated.';
+        this.router.navigate(['/shop/catalog/products', created.id]);
+      },
+      error: err => {
+        this.error = err?.error?.message || 'Failed to duplicate product.';
+      },
+    });
+  }
+
+  bulkSetActive(active: boolean): void {
+    const ids = [...this.selectedProductIds];
+    if (!ids.length) {
+      return;
+    }
+    this.isBulkSaving = true;
+    this.shopService.bulkUpdateProducts({product_ids: ids, active}).subscribe({
+      next: () => {
+        this.isBulkSaving = false;
+        this.successMessage = active ? 'Products activated.' : 'Products deactivated.';
+        this.loadProducts();
+      },
+      error: err => {
+        this.isBulkSaving = false;
+        this.error = err?.error?.message || 'Bulk update failed.';
+      },
+    });
   }
 
   viewProduct(product: IProduct, event?: Event): void {

@@ -64,6 +64,19 @@ export default class shop_storefront_settings extends Model {
     })
     declare delivery_fee: number;
 
+    @Column({
+        type: DataType.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+    })
+    declare require_order_confirmation: boolean;
+
+    @Column({
+        type: DataType.STRING(255),
+        allowNull: true,
+    })
+    declare order_notification_email: string | null;
+
     @CreatedAt
     @Column({
         type: DataType.DATE,

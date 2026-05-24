@@ -7,6 +7,8 @@ import {IProduct} from '@shared/db-models/IProduct';
 import {CartService} from '../../_services/cart.service';
 import {StoreService} from '../../_services/store.service';
 import {StorefrontLabelsService} from '../../_services/storefront-labels.service';
+import {StorefrontContextService} from '../../_services/storefront-context.service';
+import {SeoService} from '../../_services/seo.service';
 
 const CATEGORY_GRADIENTS = [
   'from-zinc-800 to-zinc-600',
@@ -32,7 +34,9 @@ export class LandingComponent implements OnInit {
     private storeService: StoreService,
     private cartService: CartService,
     private labelsService: StorefrontLabelsService,
+    private seo: SeoService,
     private router: Router,
+    private shopContext: StorefrontContextService,
   ) {
   }
 
@@ -41,13 +45,12 @@ export class LandingComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const slug = this.shopContext.slug!;
     forkJoin({
-      info: this.storeService.getStoreInfo(),
-      categories: this.storeService.getCategories(),
-      products: this.storeService.getProducts(),
+      categories: this.storeService.getCategories(slug),
+      products: this.storeService.getProducts(slug),
     }).subscribe({
-      next: ({info, categories, products}) => {
-        this.labelsService.setFromStoreInfo(info);
+      next: ({categories, products}) => {
         this.spotlightCategories = this.pickRandom(categories, 4);
         this.featuredProducts = this.pickRandom(products, 8);
         const usedIds = new Set(this.featuredProducts.map(p => p.id));
@@ -55,6 +58,21 @@ export class LandingComponent implements OnInit {
         this.newArrivals = this.pickRandom(remaining.length ? remaining : products, 4);
         this.heroProduct = this.featuredProducts[0] ?? products[0] ?? null;
         this.isLoading = false;
+        const siteName = this.l.brand.siteName;
+        const shopPath = `/s/${slug}`;
+        this.seo.update({
+          title: `${siteName} — ${this.l.nav.shop}`,
+          description: this.l.hero.subtitle.slice(0, 160),
+          path: shopPath,
+          image: this.heroProduct ? this.getProductImageUrl(this.heroProduct) : null,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'Store',
+            name: siteName,
+            url: shopPath,
+            description: this.l.hero.subtitle,
+          },
+        });
       },
       error: () => {
         this.error = this.labelsService.labels.messages.shopUnavailable;
@@ -68,15 +86,19 @@ export class LandingComponent implements OnInit {
   }
 
   browseCategory(categoryId: number): void {
-    this.router.navigate(['/store/category', categoryId]);
+    this.router.navigate(this.shopContext.link('store', 'category', String(categoryId)));
   }
 
   viewProduct(product: IProduct): void {
-    this.router.navigate(['/store/products', product.id]);
+    this.router.navigate(this.shopContext.link('store', 'products', String(product.id!)));
   }
 
   addToCart(product: IProduct, event: Event): void {
     event.stopPropagation();
+    if ((product.sizes?.length ?? 0) > 0) {
+      this.router.navigate(this.shopContext.link('store', 'products', String(product.id!)));
+      return;
+    }
     const button = event.currentTarget as HTMLElement;
     button.classList.add('product-add-pulse');
     setTimeout(() => button.classList.remove('product-add-pulse'), 350);

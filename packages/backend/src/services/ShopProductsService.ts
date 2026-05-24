@@ -7,8 +7,12 @@ import {
 } from "axioshop-shared/src/api/ShopController-types";
 import {HttpError} from "routing-controllers";
 import {deleteProductImageFile, getProductImageRelativePath} from "../utils/productUpload";
+import {ProductSizesService} from "./ProductSizesService";
+import {IProductSize} from "axioshop-shared/src/db-models/IProductSize";
 
 export class ShopProductsService {
+    private sizesService = new ProductSizesService();
+
     public async list(shopUserId: number, categoryId?: number) {
         const where: {shop_user_id: number; category_id?: number} = {shop_user_id: shopUserId};
         if (categoryId != null) {
@@ -19,12 +23,12 @@ export class ShopProductsService {
             where,
             order: [['name', 'ASC']],
         });
-        return rows.map(row => this.toPlainProduct(row));
+        return this.toPlainProducts(rows);
     }
 
     public async getById(shopUserId: number, productId: number) {
         const row = await this.findOwned(shopUserId, productId);
-        return this.toPlainProduct(row);
+        return await this.toPlainProduct(row);
     }
 
     public async create(shopUserId: number, body: CreateProductBody) {
@@ -47,7 +51,8 @@ export class ShopProductsService {
             active: body.active ?? true,
         });
 
-        return this.toPlainProduct(row);
+        await this.sizesService.syncProductSizes(row.id, body.sizes);
+        return await this.toPlainProduct(row);
     }
 
     public async update(shopUserId: number, productId: number, body: UpdateProductBody) {
@@ -86,7 +91,8 @@ export class ShopProductsService {
         }
 
         await row.update(updates);
-        return this.toPlainProduct(row);
+        await this.sizesService.syncProductSizes(row.id, body.sizes);
+        return await this.toPlainProduct(row);
     }
 
     public async updateImage(shopUserId: number, productId: number, filename: string) {
@@ -95,7 +101,7 @@ export class ShopProductsService {
         const imagePath = getProductImageRelativePath(shopUserId, filename);
         await row.update({image_path: imagePath});
         deleteProductImageFile(oldPath);
-        return this.toPlainProduct(row);
+        return await this.toPlainProduct(row);
     }
 
     public async delete(shopUserId: number, productId: number) {
@@ -104,6 +110,51 @@ export class ShopProductsService {
         await row.destroy();
         deleteProductImageFile(imagePath);
         return {message: 'product deleted successfully'};
+    }
+
+    public async duplicate(shopUserId: number, productId: number) {
+        const source = await this.findOwned(shopUserId, productId);
+        const plain = source.get({plain: true});
+        const sizesMap = await this.sizesService.getSizesByProductIds([productId]);
+        const sizes = sizesMap.get(productId) ?? [];
+
+        const row = await products.create({
+            name: `${plain.name} (copy)`,
+            shop_user_id: shopUserId,
+            category_id: plain.category_id,
+            description: plain.description,
+            price: plain.price,
+            discount_price: plain.discount_price,
+            active: false,
+            image_path: null,
+        });
+
+        if (sizes.length) {
+            await this.sizesService.syncProductSizes(row.id, sizes.map(s => ({
+                size_label: s.size_label,
+                stock: s.stock,
+            })));
+        }
+
+        return await this.toPlainProduct(row);
+    }
+
+    public async bulkUpdateActive(shopUserId: number, productIds: number[], active: boolean) {
+        if (!productIds.length) {
+            throw new HttpError(400, 'product_ids is required');
+        }
+
+        const uniqueIds = [...new Set(productIds.map(id => Number(id)).filter(id => id > 0))];
+        if (!uniqueIds.length) {
+            throw new HttpError(400, 'product_ids is required');
+        }
+
+        const [updated] = await products.update(
+            {active},
+            {where: {shop_user_id: shopUserId, id: {[Op.in]: uniqueIds}}},
+        );
+
+        return {updated};
     }
 
     private async findOwned(shopUserId: number, productId: number) {
@@ -144,12 +195,23 @@ export class ShopProductsService {
         return price;
     }
 
-    private toPlainProduct(row: products) {
+    private async toPlainProducts(rows: products[]) {
+        const sizesMap = await this.sizesService.getSizesByProductIds(rows.map(row => row.id));
+        return rows.map(row => this.serializeProduct(row, sizesMap.get(row.id) ?? []));
+    }
+
+    private async toPlainProduct(row: products) {
+        const sizesMap = await this.sizesService.getSizesByProductIds([row.id]);
+        return this.serializeProduct(row, sizesMap.get(row.id) ?? []);
+    }
+
+    private serializeProduct(row: products, sizes: IProductSize[]) {
         const plain = row.get({plain: true});
         return {
             ...plain,
             price: Number(plain.price),
             discount_price: plain.discount_price != null ? Number(plain.discount_price) : null,
+            sizes,
         };
     }
 }

@@ -1,5 +1,5 @@
 <a
-  routerLink="/cart"
+  [routerLink]="'cart' | shopLink"
   class="shop-cart-floater"
   [class.shop-cart-floater-bump]="bump"
   [attr.aria-label]="l.messages.openBagAria"

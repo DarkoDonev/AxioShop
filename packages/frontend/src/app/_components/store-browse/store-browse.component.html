@@ -1,15 +1,34 @@
 <nav class="shop-breadcrumb">
-  <a routerLink="/">{{ l.store.breadcrumbHome }}</a>
+  <a [routerLink]="'' | shopLink">{{ l.store.breadcrumbHome }}</a>
   <span>/</span>
-  <a routerLink="/store">{{ l.store.breadcrumbShop }}</a>
+  <a [routerLink]="'store' | shopLink">{{ l.store.breadcrumbShop }}</a>
   <span *ngIf="selectedCategory">/</span>
   <span *ngIf="selectedCategory" class="text-zinc-900">{{ selectedCategory.name }}</span>
 </nav>
 
-<div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+<div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
   <div>
     <h1 class="shop-section-title">{{ selectedCategory?.name || l.nav.shop }}</h1>
     <p class="shop-section-sub" *ngIf="!isLoading">{{ products.length }} {{ l.store.productCountSuffix }}</p>
+  </div>
+  <div class="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:max-w-xl">
+    <label class="sr-only" for="storeSearch">{{ l.store.searchPlaceholder }}</label>
+    <input
+      id="storeSearch"
+      type="search"
+      class="shop-input w-full sm:flex-1"
+      [placeholder]="l.store.searchPlaceholder"
+      [value]="searchQuery"
+      (input)="onSearchInput($any($event.target).value)"
+    />
+    <label class="sr-only" for="storeSort">{{ l.store.sortLabel }}</label>
+    <select id="storeSort" class="shop-input w-full sm:w-48" [value]="sort" (change)="onSortChange($any($event.target).value)">
+      <option value="name_asc">{{ l.store.sortNameAsc }}</option>
+      <option value="name_desc">{{ l.store.sortNameDesc }}</option>
+      <option value="price_asc">{{ l.store.sortPriceAsc }}</option>
+      <option value="price_desc">{{ l.store.sortPriceDesc }}</option>
+      <option value="newest">{{ l.store.sortNewest }}</option>
+    </select>
   </div>
 </div>
 
@@ -39,8 +58,8 @@
     </div>
 
     <div *ngIf="!isLoading && !products.length" class="rounded-xl border border-dashed border-zinc-200 py-20 text-center">
-      <p class="text-zinc-500">{{ l.store.noProducts }}</p>
-      <a routerLink="/store" class="shop-btn-primary mt-4 inline-flex text-xs">{{ l.store.browseAll }}</a>
+      <p class="text-zinc-500">{{ emptyMessage }}</p>
+      <a [routerLink]="'store' | shopLink" class="shop-btn-primary mt-4 inline-flex text-xs">{{ l.store.browseAll }}</a>
     </div>
 
     <div *ngIf="!isLoading && products.length" class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">

@@ -18,6 +18,7 @@ import categories from '../sequelize/models/Category';
 import products from '../sequelize/models/Product';
 import {encryptPassword} from '../utils/encrypt-password';
 import {getProductUploadDir, getProductImageRelativePath} from '../utils/productUpload';
+import {ProductSizesService} from '../services/ProductSizesService';
 
 require('dotenv').config();
 
@@ -37,6 +38,7 @@ type CatalogProduct = {
     price: number;
     discount_price?: number | null;
     imageUrl: string;
+    sizes?: Array<{size_label: string; stock: number}>;
 };
 
 type CatalogCategory = {
@@ -73,6 +75,13 @@ const CATALOG: CatalogCategory[] = [
                 price: 49.99,
                 discount_price: 39.99,
                 imageUrl: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&h=800&fit=crop&q=80',
+                sizes: [
+                    {size_label: 'XS', stock: 2},
+                    {size_label: 'S', stock: 8},
+                    {size_label: 'M', stock: 12},
+                    {size_label: 'L', stock: 6},
+                    {size_label: 'XL', stock: 3},
+                ],
             },
             {
                 name: 'Wool Blend Sweater',
@@ -362,6 +371,8 @@ async function ensureCategory(shopUserId: number, name: string): Promise<number>
     return created.id;
 }
 
+const sizesService = new ProductSizesService();
+
 async function seedProduct(
     shopUserId: number,
     categoryId: number,
@@ -372,6 +383,9 @@ async function seedProduct(
     });
 
     if (existing && existing.image_path && !FORCE_IMAGES) {
+        if (item.sizes?.length) {
+            await sizesService.syncProductSizes(existing.id, item.sizes);
+        }
         return 'skipped';
     }
 
@@ -394,10 +408,16 @@ async function seedProduct(
 
     if (existing) {
         await existing.update(payload);
+        if (item.sizes?.length) {
+            await sizesService.syncProductSizes(existing.id, item.sizes);
+        }
         return 'updated';
     }
 
-    await products.create(payload);
+    const created = await products.create(payload);
+    if (item.sizes?.length) {
+        await sizesService.syncProductSizes(created.id, item.sizes);
+    }
     return 'created';
 }
 

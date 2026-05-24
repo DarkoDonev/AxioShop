@@ -7,7 +7,7 @@
   (click)="onBackdropClick($event)"
 >
   <div
-    class="cart-added-panel w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-card-hover"
+    class="cart-added-panel w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-card-hover"
     [class.cart-added-panel-in]="animatingIn"
     (click)="$event.stopPropagation()"
   >
@@ -30,6 +30,7 @@
       </div>
       <div class="min-w-0 flex-1">
         <p class="font-semibold text-zinc-900">{{ productName }}</p>
+        <p *ngIf="lastAdd.size_label" class="mt-0.5 text-xs font-medium text-zinc-600">{{ l.cart.size }}: {{ lastAdd.size_label }}</p>
         <p class="mt-1 text-sm text-zinc-500">
           {{ lastAdd.quantityAdded }} × {{ unitPrice }}
           <span *ngIf="lastAdd.lineQuantity > lastAdd.quantityAdded" class="text-zinc-400">
@@ -40,14 +41,14 @@
       </div>
     </div>
 
-    <div class="flex flex-col gap-2 border-t border-zinc-100 bg-zinc-50 p-4 sm:flex-row">
-      <button type="button" class="shop-btn-secondary flex-1 text-sm" (click)="continueShopping()">
+    <div class="flex flex-col gap-2 border-t border-zinc-100 bg-zinc-50 px-5 py-4 sm:flex-row sm:gap-3">
+      <button type="button" class="cart-added-btn-secondary flex-1" (click)="continueShopping()">
         {{ l.cart.continueShopping }}
       </button>
-      <button type="button" class="shop-btn-secondary flex-1 text-sm" (click)="viewBag()">
+      <button type="button" class="cart-added-btn-secondary flex-1" (click)="viewBag()">
         {{ l.cart.viewBag }}
       </button>
-      <button type="button" class="shop-btn-primary flex-1 text-sm" (click)="goToCheckout()">
+      <button type="button" class="cart-added-btn-primary flex-1" (click)="goToCheckout()">
         {{ l.cart.goToCheckout }}
       </button>
     </div>

@@ -1,18 +1,23 @@
 import {Injectable} from '@angular/core';
-import {HttpClient, HttpHeaders} from '@angular/common/http';
+import {HttpClient, HttpHeaders, HttpParams} from '@angular/common/http';
 import {Observable, of} from 'rxjs';
 import {map, switchMap} from 'rxjs/operators';
 import {environment} from 'src/environments/environment';
 import {
+  BulkUpdateProductsBody,
   ChangeShopPasswordBody,
   CreateCategoryBody,
   CreateProductBody,
   OrderDetailResponse,
   OrderListItem,
+  ShopContextResponse,
+  ShopOrderListQuery,
   ShopStatsResponse,
   UpdateCategoryBody,
+  UpdateOrderShopNoteBody,
   UpdateOrderStatusBody,
   UpdateProductBody,
+  UpdateShopBrandingBody,
   UpdateShopProfileBody,
 } from '@shared/api/ShopController-types';
 import {ICategory} from '@shared/db-models/ICategory';
@@ -38,6 +43,20 @@ export class ShopService {
       return null;
     }
     return `${this.apiOrigin}/${imagePath}`;
+  }
+
+  getContext(): Observable<ShopContextResponse> {
+    return this.http.get<ShopContextResponse>(this.shopApi + 'context');
+  }
+
+  updateBranding(body: UpdateShopBrandingBody): Observable<ShopContextResponse> {
+    return this.http.patch<ShopContextResponse>(this.shopApi + 'branding', body, httpOptions);
+  }
+
+  uploadLogo(file: File): Observable<ShopContextResponse> {
+    const formData = new FormData();
+    formData.append('logo', file);
+    return this.http.post<ShopContextResponse>(this.shopApi + 'branding/logo', formData);
   }
 
   getStats(): Observable<ShopStatsResponse> {
@@ -75,6 +94,12 @@ export class ShopService {
       totalCategories: Number(raw['totalCategories'] ?? 0),
       totalOrders: Number(raw['totalOrders'] ?? 0),
       pendingOrders: Number(raw['pendingOrders'] ?? 0),
+      ordersToShip: Number(raw['ordersToShip'] ?? 0),
+      ordersInTransit: Number(raw['ordersInTransit'] ?? 0),
+      ordersToday: Number(raw['ordersToday'] ?? 0),
+      ordersThisWeek: Number(raw['ordersThisWeek'] ?? 0),
+      recentOrders: (raw['recentOrders'] as OrderListItem[] | undefined) ?? [],
+      lowStockItems: (raw['lowStockItems'] as ShopStatsResponse['lowStockItems'] | undefined) ?? [],
     };
   }
 
@@ -138,14 +163,37 @@ export class ShopService {
     return this.http.delete<{message: string}>(`${this.shopApi}products/${id}`);
   }
 
+  duplicateProduct(id: number): Observable<IProduct> {
+    return this.http.post<IProduct>(`${this.shopApi}products/${id}/duplicate`, {}, httpOptions);
+  }
+
+  bulkUpdateProducts(body: BulkUpdateProductsBody): Observable<{updated: number}> {
+    return this.http.patch<{updated: number}>(`${this.shopApi}products/bulk`, body, httpOptions);
+  }
+
   uploadProductImage(id: number, file: File): Observable<IProduct> {
     const formData = new FormData();
     formData.append('image', file);
     return this.http.post<IProduct>(`${this.shopApi}products/${id}/image`, formData);
   }
 
-  getOrders(): Observable<OrderListItem[]> {
-    return this.http.get<OrderListItem[]>(this.shopApi + 'orders');
+  getOrders(query: ShopOrderListQuery = {}): Observable<OrderListItem[]> {
+    let params = new HttpParams();
+    if (query.fulfillment && query.fulfillment !== 'all') {
+      params = params.set('fulfillment', query.fulfillment);
+    } else if (query.status) {
+      params = params.set('status', query.status);
+    }
+    if (query.dateFrom) {
+      params = params.set('dateFrom', query.dateFrom);
+    }
+    if (query.dateTo) {
+      params = params.set('dateTo', query.dateTo);
+    }
+    if (query.search?.trim()) {
+      params = params.set('search', query.search.trim());
+    }
+    return this.http.get<OrderListItem[]>(this.shopApi + 'orders', {params});
   }
 
   getOrder(id: number): Observable<OrderDetailResponse> {
@@ -154,5 +202,9 @@ export class ShopService {
 
   updateOrderStatus(id: number, body: UpdateOrderStatusBody): Observable<OrderDetailResponse> {
     return this.http.patch<OrderDetailResponse>(`${this.shopApi}orders/${id}/status`, body, httpOptions);
+  }
+
+  updateOrderNote(id: number, body: UpdateOrderShopNoteBody): Observable<OrderDetailResponse> {
+    return this.http.patch<OrderDetailResponse>(`${this.shopApi}orders/${id}/note`, body, httpOptions);
   }
 }

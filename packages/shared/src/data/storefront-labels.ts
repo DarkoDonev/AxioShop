@@ -70,6 +70,11 @@ export interface StorefrontLabels {
         quantity: string;
         onSale: string;
         saveNow: string;
+        sizesTitle: string;
+        sizeOutOfStock: string;
+        sizeInStock: string;
+        selectSize: string;
+        sizeLabel: string;
     };
     cart: {
         breadcrumb: string;
@@ -94,22 +99,42 @@ export interface StorefrontLabels {
         goToCheckout: string;
         inBagSuffix: string;
         bagTotal: string;
+        regularPrice: string;
+        salePrice: string;
+        youSave: string;
+        lineSaved: string;
+        totalSaved: string;
+        sizeStockTitle: string;
+        size: string;
+        maxStockReached: string;
     };
     checkout: {
         breadcrumb: string;
         title: string;
         subtitle: string;
         contactTitle: string;
+        deliveryTitle: string;
+        firstName: string;
+        lastName: string;
         fullName: string;
         email: string;
         phone: string;
+        postalCode: string;
+        city: string;
+        street: string;
+        paymentTitle: string;
+        paymentMethod: string;
+        paymentCodNote: string;
         placeOrder: string;
         processing: string;
         yourOrder: string;
+        fieldRequired: string;
     };
     orderConfirmation: {
         title: string;
         message: string;
+        awaitingTitle: string;
+        awaitingMessage: string;
         orderNumberPrefix: string;
         continueShopping: string;
         backHome: string;
@@ -127,6 +152,7 @@ export interface StorefrontLabels {
         helpOrderTracking: string;
         helpSecureCheckout: string;
         helpReturns: string;
+        paymentOnDelivery: string;
         copyrightSuffix: string;
     };
     store: {
@@ -136,12 +162,21 @@ export interface StorefrontLabels {
         categories: string;
         productCountSuffix: string;
         noProducts: string;
+        noSearchResults: string;
         browseAll: string;
+        searchPlaceholder: string;
+        sortLabel: string;
+        sortNameAsc: string;
+        sortNameDesc: string;
+        sortPriceAsc: string;
+        sortPriceDesc: string;
+        sortNewest: string;
     };
     messages: {
         shopUnavailable: string;
         orderFailed: string;
         openBagAria: string;
+        sizeRequired: string;
     };
 }
 
@@ -169,7 +204,7 @@ export const DEFAULT_STOREFRONT_LABELS: StorefrontLabels = {
     },
     trust: [
         {title: 'Free delivery', text: 'On every order, straight to your door'},
-        {title: 'Secure checkout', text: 'Your details stay protected'},
+        {title: 'Pay on delivery', text: 'Pay in cash or card when your order arrives'},
         {title: 'Easy returns', text: 'Hassle-free support from our team'},
         {title: 'Local shop', text: 'Order online, we handle the rest'},
     ],
@@ -214,6 +249,11 @@ export const DEFAULT_STOREFRONT_LABELS: StorefrontLabels = {
         quantity: 'Quantity',
         onSale: 'On sale',
         saveNow: 'Save now',
+        sizesTitle: 'Availability by size',
+        sizeOutOfStock: 'Out of stock',
+        sizeInStock: '{count} in stock',
+        selectSize: 'Select size',
+        sizeLabel: 'Size',
     },
     cart: {
         breadcrumb: 'Shopping bag',
@@ -238,22 +278,42 @@ export const DEFAULT_STOREFRONT_LABELS: StorefrontLabels = {
         goToCheckout: 'Go to checkout',
         inBagSuffix: 'in bag',
         bagTotal: 'Bag total',
+        regularPrice: 'Regular',
+        salePrice: 'Sale',
+        youSave: 'You save',
+        lineSaved: 'Saved',
+        totalSaved: 'Total savings',
+        sizeStockTitle: 'Stock by size',
+        size: 'Size',
+        maxStockReached: 'Maximum available quantity',
     },
     checkout: {
         breadcrumb: 'Checkout',
         title: 'Checkout',
-        subtitle: "Complete your order — we'll send it straight to the shop.",
+        subtitle: 'Complete your order — payment is collected on delivery.',
         contactTitle: 'Contact details',
+        paymentTitle: 'Payment',
+        paymentMethod: 'Cash on delivery',
+        paymentCodNote: 'You pay when you receive your order. No online payment is required.',
+        deliveryTitle: 'Delivery address',
+        firstName: 'First name',
+        lastName: 'Last name',
         fullName: 'Full name',
         email: 'Email',
-        phone: 'Phone (optional)',
+        phone: 'Phone',
+        postalCode: 'Postal code',
+        city: 'City',
+        street: 'Street address',
         placeOrder: 'Place order',
         processing: 'Processing...',
         yourOrder: 'Your order',
+        fieldRequired: 'This field is required.',
     },
     orderConfirmation: {
         title: 'Order confirmed',
-        message: 'Thank you for shopping with us.',
+        message: 'Thank you for shopping with us. Payment is due on delivery.',
+        awaitingTitle: 'Order received',
+        awaitingMessage: 'Thank you! We received your order and will email you when the shop confirms it. Payment is on delivery.',
         orderNumberPrefix: 'Your order number is',
         continueShopping: 'Continue shopping',
         backHome: 'Back to home',
@@ -269,8 +329,9 @@ export const DEFAULT_STOREFRONT_LABELS: StorefrontLabels = {
         linkRegister: 'Create account',
         linkBag: 'Shopping bag',
         helpOrderTracking: 'Order tracking via email',
-        helpSecureCheckout: 'Secure checkout',
+        helpSecureCheckout: 'Pay on delivery only',
         helpReturns: 'Contact the store for returns',
+        paymentOnDelivery: 'Payment on delivery only',
         copyrightSuffix: 'All rights reserved.',
     },
     store: {
@@ -280,12 +341,21 @@ export const DEFAULT_STOREFRONT_LABELS: StorefrontLabels = {
         categories: 'Categories',
         productCountSuffix: 'products',
         noProducts: 'No products in this category.',
+        noSearchResults: 'No products match your search.',
         browseAll: 'Browse all',
+        searchPlaceholder: 'Search products…',
+        sortLabel: 'Sort by',
+        sortNameAsc: 'Name (A–Z)',
+        sortNameDesc: 'Name (Z–A)',
+        sortPriceAsc: 'Price (low to high)',
+        sortPriceDesc: 'Price (high to low)',
+        sortNewest: 'Newest',
     },
     messages: {
         shopUnavailable: 'The shop is not available yet.',
         orderFailed: 'Could not place your order. Please try again.',
         openBagAria: 'Open shopping bag',
+        sizeRequired: 'Please select a size before adding to bag.',
     },
 };
 

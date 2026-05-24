@@ -58,18 +58,39 @@ export interface AppUi {
         shop: {
             badge: string;
             panelTitle: string;
+            poweredBy: string;
+            previewStore: string;
+            previewShort: string;
+            copyLink: string;
+            linkCopied: string;
+            copyLinkFallback: string;
             nav: {dashboard: string; catalog: string; orders: string; settings: string};
         };
         admin: {
             badge: string;
             panelTitle: string;
-            nav: {dashboard: string; users: string; settings: string};
+            nav: {dashboard: string; shops: string; users: string; settings: string};
         };
     };
     account: {
         eyebrow: string;
         title: string;
         subtitle: string;
+        ordersTitle: string;
+        ordersSubtitle: string;
+        ordersEmpty: string;
+        ordersLoadFailed: string;
+        orderDetailBack: string;
+        orderDetailPlaced: string;
+        orderDetailItemsTitle: string;
+        orderDetailDeliveryTitle: string;
+        columns: {
+            order: string;
+            items: string;
+            total: string;
+            status: string;
+            date: string;
+        };
     };
     admin: {
         dashboard: {
@@ -107,6 +128,39 @@ export interface AppUi {
             createShopUser: string;
             creatingShopUser: string;
             createFormTitle: string;
+        };
+        shops: {
+            eyebrow: string;
+            title: string;
+            subtitle: string;
+            createTitle: string;
+            createSubtitle: string;
+            newOwner: string;
+            existingOwner: string;
+            shopName: string;
+            slug: string;
+            slugHint: string;
+            owner: string;
+            selectOwner: string;
+            create: string;
+            creating: string;
+            listTitle: string;
+            listSubtitle: string;
+            shopCount: string;
+            empty: string;
+            orders: string;
+            revenue: string;
+            openPanel: string;
+            openStorefront: string;
+            editTitle: string;
+            deleteTitle: string;
+            deleteBody: string;
+            loadFailed: string;
+            saveFailed: string;
+            deleteFailed: string;
+            impersonateFailed: string;
+            created: string;
+            updated: string;
         };
         settings: {
             accountEyebrow: string;
@@ -152,7 +206,21 @@ export interface AppUi {
                 categoriesHint: string;
                 pendingOrders: string;
                 pendingOrdersHint: string;
+                ordersToShip: string;
+                ordersToShipHint: string;
+                ordersInTransit: string;
+                ordersInTransitHint: string;
             };
+            fulfillmentAlertTitle: string;
+            fulfillmentAlertBody: string;
+            fulfillmentAlertCta: string;
+            ordersToday: string;
+            ordersThisWeek: string;
+            recentOrdersTitle: string;
+            recentOrdersEmpty: string;
+            lowStockTitle: string;
+            lowStockEmpty: string;
+            lowStockUnit: string;
         };
         catalog: {
             eyebrow: string;
@@ -177,6 +245,11 @@ export interface AppUi {
             discountLabel: string;
             photo: string;
             preview: string;
+            duplicate: string;
+            bulkActivate: string;
+            bulkDeactivate: string;
+            selectedCount: string;
+            previewStorefront: string;
         };
         orders: {
             title: string;
@@ -185,13 +258,35 @@ export interface AppUi {
             empty: string;
             columns: {order: string; customer: string; items: string; total: string; status: string; date: string; actions: string};
             details: string;
+            tabs: {toShip: string; inTransit: string; completed: string; all: string};
+            filters: {
+                search: string;
+                searchPlaceholder: string;
+                dateFrom: string;
+                dateTo: string;
+                apply: string;
+                clear: string;
+            };
+            actions: {
+                confirm: string;
+                prepare: string;
+                ship: string;
+                deliver: string;
+                cancel: string;
+                success: string;
+                failed: string;
+            };
         };
         orderDetail: {
             back: string;
             placed: string;
             customerTitle: string;
             phone: string;
+            postalCode: string;
+            city: string;
+            street: string;
             itemsTitle: string;
+            size: string;
             qty: string;
             unitPrice: string;
             lineTotal: string;
@@ -203,6 +298,18 @@ export interface AppUi {
             loadFailed: string;
             updateFailed: string;
             updated: string;
+            fulfillmentTitle: string;
+            fulfillmentSubtitle: string;
+            stepReceived: string;
+            stepPrepare: string;
+            stepShip: string;
+            stepDeliver: string;
+            currentStep: string;
+            shopNoteTitle: string;
+            shopNoteHint: string;
+            shopNotePlaceholder: string;
+            saveShopNote: string;
+            shopNoteSaved: string;
         };
         settings: {
             accountEyebrow: string;
@@ -210,7 +317,9 @@ export interface AppUi {
             role: string;
             roleShop: string;
             tabProfile: string;
+            tabBranding: string;
             tabStorefront: string;
+            brandingTitle: string;
             storefrontTitle: string;
             profileTitle: string;
             profileSubtitle: string;
@@ -240,6 +349,21 @@ export interface AppUi {
             saveFailed: string;
             saved: string;
         };
+        orderSettings: {
+            title: string;
+            subtitle: string;
+            requireConfirmation: string;
+            requireConfirmationHint: string;
+            notificationEmail: string;
+            notificationEmailPlaceholder: string;
+            notificationEmailHint: string;
+            scopeNote: string;
+            save: string;
+            saving: string;
+            loadFailed: string;
+            saveFailed: string;
+            saved: string;
+        };
         storefrontLabels: {
             loading: string;
             languageTitle: string;
@@ -257,6 +381,25 @@ export interface AppUi {
             saved: string;
             languageSaved: string;
             resetMessage: string;
+            previewTitle: string;
+            previewHint: string;
+        };
+        branding: {
+            title: string;
+            subtitle: string;
+            slug: string;
+            slugHint: string;
+            storeName: string;
+            accentColor: string;
+            accentHint: string;
+            logo: string;
+            logoHint: string;
+            save: string;
+            saving: string;
+            saved: string;
+            loadFailed: string;
+            saveFailed: string;
+            shareUrl: string;
         };
         productDetail: {
             backCatalog: string;
@@ -264,6 +407,7 @@ export interface AppUi {
             loadFailed: string;
             saveFailed: string;
             deleteFailed: string;
+            previewStorefront: string;
         };
     };
     orderStatus: Record<OrderStatus, string>;
@@ -327,6 +471,12 @@ export const APP_UI_MK: AppUi = {
         shop: {
             badge: 'Продавница',
             panelTitle: 'Панел на продавница',
+            poweredBy: 'AxioShop',
+            previewStore: 'Преглед на storefront',
+            previewShort: 'Storefront',
+            copyLink: 'Копирај линк',
+            linkCopied: 'Копирано!',
+            copyLinkFallback: 'Копирајте го линкот:',
             nav: {
                 dashboard: 'Контролна табла',
                 catalog: 'Каталог',
@@ -339,6 +489,7 @@ export const APP_UI_MK: AppUi = {
             panelTitle: 'Админ панел',
             nav: {
                 dashboard: 'Контролна табла',
+                shops: 'Продавници',
                 users: 'Корисници',
                 settings: 'Поставки',
             },
@@ -348,6 +499,21 @@ export const APP_UI_MK: AppUi = {
         eyebrow: 'Купувач',
         title: 'Сметка',
         subtitle: 'Вашиот профил и податоци за купување.',
+        ordersTitle: 'Мои нарачки',
+        ordersSubtitle: 'Преглед на сите нарачки направени додека сте најавени.',
+        ordersEmpty: 'Сè уште немате нарачки. Купувајте додека сте најавени за да ги видите тука.',
+        ordersLoadFailed: 'Неуспешно вчитување на нарачките.',
+        orderDetailBack: 'Назад кон сметката',
+        orderDetailPlaced: 'Нарачана на',
+        orderDetailItemsTitle: 'Производи',
+        orderDetailDeliveryTitle: 'Адреса за достава',
+        columns: {
+            order: 'Нарачка',
+            items: 'Ставки',
+            total: 'Вкупно',
+            status: 'Статус',
+            date: 'Датум',
+        },
     },
     admin: {
         dashboard: {
@@ -356,7 +522,7 @@ export const APP_UI_MK: AppUi = {
             subtitle: 'Преглед на платформата и корисниците.',
             loadFailed: 'Неуспешно вчитување на контролната табла.',
             quickActions: [
-                {title: 'Креирај корисник продавница', description: 'Додади нов сопственик на продавница'},
+                {title: 'Управувај со продавници', description: 'CRUD, статистика, отвори панел или storefront'},
                 {title: 'Управувај со корисници', description: 'Преглед, креирање или бришење сметки'},
                 {title: 'Твои поставки', description: 'Профил и лозинка'},
             ],
@@ -389,6 +555,39 @@ export const APP_UI_MK: AppUi = {
             createShopUser: 'Креирај корисник продавница',
             creatingShopUser: 'Се креира сметка...',
             createFormTitle: 'Нова сметка за продавница',
+        },
+        shops: {
+            eyebrow: 'Платформа',
+            title: 'Продавници',
+            subtitle: 'Креирајте и управувајте со продавници (име, slug, сопственик, активна). Статистика по продавница и брз пристап до панелот или storefront.',
+            createTitle: 'Нова продавница',
+            createSubtitle: 'Креирајте продавница со нов сопственик или поврзете постоечки shop корисник.',
+            newOwner: 'Нов сопственик',
+            existingOwner: 'Постоечки сопственик',
+            shopName: 'Име на продавница',
+            slug: 'Slug (URL)',
+            slugHint: 'Само мали букви, бројки и цртички. Пример: my-fashion',
+            owner: 'Сопственик',
+            selectOwner: 'Изберете сопственик',
+            create: 'Креирај продавница',
+            creating: 'Се креира...',
+            listTitle: 'Сите продавници',
+            listSubtitle: 'Нарачки и приход по продавница (без откажани).',
+            shopCount: 'вкупно',
+            empty: 'Сè уште нема продавници.',
+            orders: 'Нарачки',
+            revenue: 'Приход',
+            openPanel: 'Отвори shop панел',
+            openStorefront: 'Отвори storefront',
+            editTitle: 'Уреди продавница',
+            deleteTitle: 'Избриши продавница',
+            deleteBody: 'Дали сте сигурни дека сакате да ја избришете',
+            loadFailed: 'Неуспешно вчитување на продавниците.',
+            saveFailed: 'Неуспешно зачувување.',
+            deleteFailed: 'Неуспешно бришење.',
+            impersonateFailed: 'Неуспешен пристап до shop панелот.',
+            created: 'Продавницата е креирана.',
+            updated: 'Продавницата е ажурирана.',
         },
         settings: {
             accountEyebrow: 'Вашата сметка',
@@ -440,9 +639,23 @@ export const APP_UI_MK: AppUi = {
                 productsHint: 'Активни / вкупно во каталог',
                 categories: 'Категории',
                 categoriesHint: 'Групирања на производи',
-                pendingOrders: 'Неразгледани нарачки',
-                pendingOrdersHint: 'Чекаат ваша акција',
+                pendingOrders: 'Неразгледани (на чекање)',
+                pendingOrdersHint: 'Треба потврда пред пакување',
+                ordersToShip: 'За пратење',
+                ordersToShipHint: 'Уште не се однесени во карго',
+                ordersInTransit: 'Во достава',
+                ordersInTransitHint: 'Испратени — чекаат потврда од клиент',
             },
+            fulfillmentAlertTitle: 'Имате {count} нарачки за пратење',
+            fulfillmentAlertBody: 'Подгответе ги пакетите и при одење во карго означете ги како „Испратено“. Кога клиентот ќе ја прими, означете „Доставено“.',
+            fulfillmentAlertCta: 'Види нарачки за пратење',
+            ordersToday: 'Нарачки денес',
+            ordersThisWeek: 'Оваа недела',
+            recentOrdersTitle: 'Последни нарачки',
+            recentOrdersEmpty: 'Нема нарачки уште.',
+            lowStockTitle: 'Низок stock по големина',
+            lowStockEmpty: 'Нема аларми за залиха.',
+            lowStockUnit: 'парчиња',
         },
         catalog: {
             eyebrow: 'Каталог',
@@ -467,6 +680,11 @@ export const APP_UI_MK: AppUi = {
             discountLabel: 'Попуст цена (ден.)',
             photo: 'Фотографија',
             preview: 'Преглед',
+            duplicate: 'Дуплирај',
+            bulkActivate: 'Активирај избрани',
+            bulkDeactivate: 'Деактивирај избрани',
+            selectedCount: 'избрани',
+            previewStorefront: 'Преглед на storefront',
         },
         orders: {
             title: 'Нарачки од купувачи',
@@ -483,13 +701,40 @@ export const APP_UI_MK: AppUi = {
                 actions: 'Акции',
             },
             details: 'Детали',
+            tabs: {
+                toShip: 'За пратење',
+                inTransit: 'Испратени',
+                completed: 'Завршени',
+                all: 'Сите',
+            },
+            filters: {
+                search: 'Пребарување',
+                searchPlaceholder: 'Име, е-пошта или #ID',
+                dateFrom: 'Од датум',
+                dateTo: 'До датум',
+                apply: 'Примени',
+                clear: 'Исчисти',
+            },
+            actions: {
+                confirm: 'Потврди',
+                prepare: 'Подготви',
+                ship: 'Испратено (карго)',
+                deliver: 'Доставено',
+                cancel: 'Откажи',
+                success: 'Статусот е ажуриран.',
+                failed: 'Неуспешно ажурирање.',
+            },
         },
         orderDetail: {
             back: 'Назад на нарачки',
             placed: 'Нарачано',
             customerTitle: 'Купувач',
             phone: 'Телефон',
+            postalCode: 'Поштенски број',
+            city: 'Град',
+            street: 'Улица',
             itemsTitle: 'Ставки на нарачката',
+            size: 'Големина',
             qty: 'Кол.',
             unitPrice: 'Ед. цена',
             lineTotal: 'Вкупно',
@@ -501,6 +746,18 @@ export const APP_UI_MK: AppUi = {
             loadFailed: 'Неуспешно вчитување на нарачката.',
             updateFailed: 'Неуспешно ажурирање на статусот.',
             updated: 'Статусот на нарачката е ажуриран.',
+            fulfillmentTitle: 'Испорака и статус',
+            fulfillmentSubtitle: 'Следете ги чекорите: потврда → пакување → карго → достава до клиент.',
+            stepReceived: 'Примена',
+            stepPrepare: 'Подготовка',
+            stepShip: 'Испратено',
+            stepDeliver: 'Доставено',
+            currentStep: 'Моментален статус',
+            shopNoteTitle: 'Белешка од продавница',
+            shopNoteHint: 'Внатрешна белешка — не ја гледа купувачот.',
+            shopNotePlaceholder: 'На пр. „Повикај пред испраќање“, „Подарок пакување“...',
+            saveShopNote: 'Зачувај белешка',
+            shopNoteSaved: 'Белешката е зачувана.',
         },
         settings: {
             accountEyebrow: 'Вашата сметка',
@@ -508,7 +765,9 @@ export const APP_UI_MK: AppUi = {
             role: 'Улога',
             roleShop: 'Сопственик на продавница',
             tabProfile: 'Профил и безбедност',
+            tabBranding: 'Идентитет',
             tabStorefront: 'Продавница и јазик',
+            brandingTitle: 'Визуелен идентитет',
             storefrontTitle: 'Јазик и текст на продавницата',
             profileTitle: 'Детали за профилот',
             profileSubtitle: 'Информации за вашата сметка на продавница.',
@@ -542,6 +801,21 @@ export const APP_UI_MK: AppUi = {
             saveFailed: 'Неуспешно зачувување на поставките за достава.',
             saved: 'Поставките за достава се зачувани.',
         },
+        orderSettings: {
+            title: 'Нарачки и е-пошта',
+            subtitle: 'Известувања за нови нарачки и опционална рачна потврда пред обработка.',
+            requireConfirmation: 'Барај рачна потврда на нарачки',
+            requireConfirmationHint: 'Кога е вклучено, нарачките остануваат „на чекање“ додека не ги потврдите во панелот. Кога е исклучено, нарачките се прифаќаат веднаш.',
+            notificationEmail: 'Е-пошта за известувања',
+            notificationEmailPlaceholder: 'shop@example.com',
+            notificationEmailHint: 'Празно = е-поштата на вашата сметка. Потребни се EMAIL_USERNAME и EMAIL_PASSWORD на серверот.',
+            scopeNote: 'Овие поставки важат само за вашата продавница — не за други shop owners на платформата.',
+            save: 'Зачувај поставки за нарачки',
+            saving: 'Се зачувува...',
+            loadFailed: 'Неуспешно вчитување на поставките за нарачки.',
+            saveFailed: 'Неуспешно зачувување на поставките за нарачки.',
+            saved: 'Поставките за нарачки се зачувани.',
+        },
         storefrontLabels: {
             loading: 'Се вчитуваат текстовите на продавницата...',
             languageTitle: 'Јазик на продавницата',
@@ -559,6 +833,25 @@ export const APP_UI_MK: AppUi = {
             saved: 'Текстовите се зачувани. Купувачите ќе ги видат по освежување.',
             languageSaved: 'Јазикот е ажуриран. Купувачите ќе го видат по освежување.',
             resetMessage: 'Формата е ресетирана на стандардни вредности. Кликнете Зачувај за да се примени.',
+            previewTitle: 'Преглед пред зачувување',
+            previewHint: 'Пример како ќе изгледаат текстовите на storefront-от.',
+        },
+        branding: {
+            title: 'Идентитет на продавницата',
+            subtitle: 'Slug, logo и боја — се прикажуваат на storefront и во sidebar.',
+            slug: 'URL slug',
+            slugHint: 'Линкот за споделување: /s/vashiot-slug',
+            storeName: 'Име на продавницата',
+            accentColor: 'Accent боја',
+            accentHint: 'Hex формат, на пр. #d97706',
+            logo: 'Logo',
+            logoHint: 'JPEG, PNG или WebP до 2MB.',
+            save: 'Зачувај идентитет',
+            saving: 'Се зачувува...',
+            saved: 'Идентитетот е ажуриран.',
+            loadFailed: 'Неуспешно вчитување.',
+            saveFailed: 'Неуспешно зачувување.',
+            shareUrl: 'Линк за споделување',
         },
         productDetail: {
             backCatalog: 'Назад на каталог',
@@ -566,6 +859,7 @@ export const APP_UI_MK: AppUi = {
             loadFailed: 'Неуспешно вчитување на производот.',
             saveFailed: 'Неуспешно зачувување на производот.',
             deleteFailed: 'Неуспешно бришење на производот.',
+            previewStorefront: 'Преглед на storefront',
         },
     },
     orderStatus: {
