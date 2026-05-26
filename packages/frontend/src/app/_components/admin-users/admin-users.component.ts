@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {forkJoin} from 'rxjs';
 import {AppUiService} from '../../_services/app-ui.service';
@@ -15,6 +16,7 @@ import {passwordMatchValidator} from '../../utils/form-validators';
 })
 export class AdminUsersComponent implements OnInit {
   allUsers: IUser[] = [];
+  roleFilter: UserRoleName | null = null;
   stats: AdminStatsResponse | null = null;
   isLoading = true;
   isCreating = false;
@@ -37,12 +39,31 @@ export class AdminUsersComponent implements OnInit {
   constructor(
     private adminService: AdminService,
     private tokenStorage: TokenStorageService,
+    private route: ActivatedRoute,
     readonly appUi: AppUiService,
   ) {
   }
 
   ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      const role = params.get('role');
+      this.roleFilter = role === 'admin' || role === 'shop' || role === 'customer' ? role : null;
+    });
     this.loadPage();
+  }
+
+  get displayedUsers(): IUser[] {
+    if (!this.roleFilter) {
+      return this.allUsers;
+    }
+    return this.allUsers.filter(user => this.getUserRoles(user).includes(this.roleFilter!));
+  }
+
+  get roleFilterLabel(): string | null {
+    if (!this.roleFilter) {
+      return null;
+    }
+    return this.getRoleLabel(this.roleFilter);
   }
 
   get currentUserId(): number | undefined {

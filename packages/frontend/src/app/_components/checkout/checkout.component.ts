@@ -49,7 +49,7 @@ export class CheckoutComponent implements OnInit {
     this.seo.update({
       title: `${this.l.checkout.title} | ${this.l.brand.siteName}`,
       description: this.l.checkout.subtitle.slice(0, 160),
-      path: `/s/${slug}/checkout`,
+      path: `/${slug}/checkout`,
       robots: 'noindex,nofollow',
     });
 
@@ -89,6 +89,10 @@ export class CheckoutComponent implements OnInit {
 
   get isFreeDelivery(): boolean {
     return this.labelsService.delivery.mode === 'free';
+  }
+
+  get totalSavings(): number {
+    return this.lines.reduce((sum, line) => sum + this.lineSavings(line), 0);
   }
 
   submit(): void {
@@ -141,6 +145,21 @@ export class CheckoutComponent implements OnInit {
 
   lineTotal(line: CartLine): number {
     return this.storeService.effectivePrice(line.product) * line.quantity;
+  }
+
+  originalLineTotal(line: CartLine): number {
+    return Number(line.product.price) * line.quantity;
+  }
+
+  hasDiscount(line: CartLine): boolean {
+    return this.storeService.hasDiscount(line.product);
+  }
+
+  lineSavings(line: CartLine): number {
+    if (!this.hasDiscount(line)) {
+      return 0;
+    }
+    return this.originalLineTotal(line) - this.lineTotal(line);
   }
 
   formatPrice(value: number): string {

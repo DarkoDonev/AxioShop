@@ -6,12 +6,14 @@
   ],
   "devDependencies": {
     "@lerna/legacy-package-management": "^8.1.7",
-    "@ng-bootstrap/ng-bootstrap": "^17.0.0",
     "@types/jwt-decode": "^3.1.0",
     "@types/nodemailer": "^6.4.15",
     "jwt-decode": "^4.0.0",
     "lerna": "^8.1.5",
     "typescript": "5.4.2"
+  },
+  "overrides": {
+    "rxjs": "7.8.2"
   },
   "dependencies": {
     "@lerna/bootstrap": "^6.4.1",

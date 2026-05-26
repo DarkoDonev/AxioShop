@@ -13,7 +13,8 @@ interface StatCard {
   icon: string;
   accent: string;
   hint: string;
-  link?: string;
+  link: string;
+  queryParams?: Record<string, string>;
 }
 
 interface RoleSegment {
@@ -85,6 +86,7 @@ export class AdminDashboardComponent implements OnInit {
         icon: 'users',
         accent: 'from-violet-500 to-brand-600',
         hint: s.totalUsersHint,
+        link: '/admin/users',
       },
       {
         label: s.products,
@@ -92,6 +94,7 @@ export class AdminDashboardComponent implements OnInit {
         icon: 'box',
         accent: 'from-emerald-500 to-teal-600',
         hint: s.productsHint,
+        link: '/admin/shops',
       },
       {
         label: s.shopOwners,
@@ -100,6 +103,7 @@ export class AdminDashboardComponent implements OnInit {
         accent: 'from-amber-500 to-orange-600',
         hint: s.shopOwnersHint,
         link: '/admin/users',
+        queryParams: {role: 'shop'},
       },
       {
         label: s.customers,
@@ -107,6 +111,8 @@ export class AdminDashboardComponent implements OnInit {
         icon: 'heart',
         accent: 'from-sky-500 to-blue-600',
         hint: s.customersHint,
+        link: '/admin/users',
+        queryParams: {role: 'customer'},
       },
     ];
   }

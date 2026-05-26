@@ -1,9 +1,11 @@
 import {Injectable} from '@angular/core';
+import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {BehaviorSubject, Observable} from 'rxjs';
 import {tap} from 'rxjs/operators';
 import {StoreInfoResponse} from '@shared/api/StoreController-types';
 import {StoreService} from './store.service';
 import {StorefrontLabelsService} from './storefront-labels.service';
+import {slugFromPath, storefrontLink} from '../_utils/storefront-path';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +20,7 @@ export class StorefrontContextService {
   constructor(
     private storeService: StoreService,
     private labelsService: StorefrontLabelsService,
+    private router: Router,
   ) {
   }
 
@@ -33,7 +36,12 @@ export class StorefrontContextService {
     return this.shop?.shopId ?? null;
   }
 
+  setSlug(slug: string): void {
+    this.slugSubject.next(slug);
+  }
+
   loadShop(slug: string): Observable<StoreInfoResponse> {
+    this.setSlug(slug);
     return this.storeService.getStoreInfo(slug).pipe(
       tap(info => {
         this.slugSubject.next(slug);
@@ -43,12 +51,35 @@ export class StorefrontContextService {
     );
   }
 
-  link(...segments: string[]): string[] {
-    const slug = this.slug;
-    if (!slug) {
-      return segments;
+  slugFromRoute(route?: ActivatedRoute | ActivatedRouteSnapshot | null): string | null {
+    let current: ActivatedRoute | ActivatedRouteSnapshot | null = route ?? null;
+    while (current) {
+      const paramMap = current instanceof ActivatedRouteSnapshot
+        ? current.paramMap
+        : current.snapshot.paramMap;
+      const slug = paramMap.get('shopSlug');
+      if (slug) {
+        return slug;
+      }
+      current = current.parent;
     }
-    return ['/s', slug, ...segments.filter(Boolean)];
+    return null;
+  }
+
+  resolveSlug(route?: ActivatedRoute | ActivatedRouteSnapshot | null): string | null {
+    return this.slug ?? this.slugFromRoute(route) ?? this.slugFromUrl();
+  }
+
+  link(...segments: string[]): string[] {
+    const slug = this.resolveSlug();
+    if (!slug) {
+      return segments.length ? ['/', ...segments] : ['/'];
+    }
+    return storefrontLink(slug, ...segments);
+  }
+
+  private slugFromUrl(): string | null {
+    return slugFromPath(this.router.url);
   }
 
   clear(): void {

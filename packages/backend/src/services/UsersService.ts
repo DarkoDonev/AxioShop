@@ -70,15 +70,24 @@ export class UsersService {
     public async signinForShop(shopId: number, email: string, password: string) {
         const result = await this.signin(email, password);
         const user = result.user as any;
-        const isCustomer = (user.roles || []).some((role: {name: string}) => role.name === 'customer');
-        if (!isCustomer) {
-            throw new HttpError(403, 'only customer accounts can sign in to the storefront');
+        const roleNames = (user.roles || []).map((role: {name: string}) => role.name);
+
+        if (roleNames.includes('admin') || roleNames.includes('shop')) {
+            return {
+                user: result.user,
+                accessToken: result.accessToken,
+                refreshToken: result.refreshToken,
+            };
+        }
+
+        if (!roleNames.includes('customer')) {
+            throw new HttpError(403, 'account has no sign-in role');
         }
 
         await this.shopCustomersService.assertMembership(shopId, user.id);
         const accessToken = createToken(user, shopId);
         const refreshToken = createRefreshToken(user, shopId);
-        return {user, accessToken, refreshToken};
+        return {user: result.user, accessToken, refreshToken};
     }
 
     public async signupForShop(

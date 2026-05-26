@@ -9,6 +9,7 @@ import {StorefrontLabelsService} from '../../_services/storefront-labels.service
 import {SeoService} from '../../_services/seo.service';
 import {StorefrontLabels} from '@shared/data/storefront-labels';
 import {StorefrontContextService} from '../../_services/storefront-context.service';
+import {storefrontPublicPath} from '../../_utils/storefront-path';
 
 @Component({
   selector: 'app-store-product',
@@ -71,7 +72,10 @@ export class StoreProductComponent implements OnInit {
       return;
     }
 
-    const slug = this.shopContext.slug!;
+    const slug = this.shopContext.resolveSlug(this.route);
+    if (!slug) {
+      return;
+    }
     this.storeService.getProduct(slug, id).subscribe({
       next: product => {
         this.product = product;
@@ -83,7 +87,7 @@ export class StoreProductComponent implements OnInit {
         this.seo.update({
           title: `${product.name} | ${siteName}`,
           description,
-          path: `/s/${slug}/store/products/${product.id}`,
+          path: storefrontPublicPath(slug, 'products', String(product.id)),
           image,
           type: 'product',
           jsonLd: {

@@ -17,7 +17,7 @@ export class RoleGuard implements CanActivate {
     if (!this.tokenStorageService.isLoggedIn()) {
       const shopSlug = this.findShopSlug(route);
       if (shopSlug) {
-        this.router.navigate(['/s', shopSlug, 'login'], {
+        this.router.navigate([shopSlug, 'login'], {
           queryParams: {redirectURL: state.url},
         });
       } else {

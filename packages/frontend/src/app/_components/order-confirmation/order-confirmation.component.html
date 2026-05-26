@@ -10,7 +10,7 @@
     <span *ngIf="orderId"> {{ l.orderConfirmation.orderNumberPrefix }} <strong class="text-zinc-900">#{{ orderId }}</strong>.</span>
   </p>
   <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-    <a [routerLink]="'store' | shopLink" class="shop-btn-primary">{{ l.orderConfirmation.continueShopping }}</a>
-    <a [routerLink]="'' | shopLink" class="shop-btn-secondary">{{ l.orderConfirmation.backHome }}</a>
+    <a [routerLink]="'' | shopLink" class="shop-btn-primary">{{ l.orderConfirmation.continueShopping }}</a>
+    <a [routerLink]="[] | homeLink" class="shop-btn-secondary">{{ l.orderConfirmation.backHome }}</a>
   </div>
 </div>

@@ -5,6 +5,7 @@ import {readShopIdFromJwt} from '../_utils/jwt-shop';
 const TOKEN_KEY = 'auth-token';
 const USER_KEY = 'auth-user';
 const REFRESH_TOKEN_KEY = 'refresh-token';
+const SHOP_SLUG_KEY = 'shop-slug';
 
 @Injectable({
   providedIn: 'root',
@@ -15,6 +16,15 @@ export class TokenStorageService {
 
   signOut(): void {
     window.localStorage.clear();
+  }
+
+  saveShopSlug(slug: string): void {
+    window.localStorage.setItem(SHOP_SLUG_KEY, slug);
+  }
+
+  getShopSlug(): string | undefined {
+    const slug = window.localStorage.getItem(SHOP_SLUG_KEY);
+    return slug || undefined;
   }
 
   public saveToken(token: string): void {

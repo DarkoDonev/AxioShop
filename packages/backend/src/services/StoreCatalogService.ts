@@ -104,7 +104,7 @@ export class StoreCatalogService {
     public async buildSitemapXml(shop: ResolvedShop): Promise<string> {
         const config = require('config');
         const baseUrl = (config.get('mail.frontendLink') as string).replace(/\/$/, '');
-        const prefix = `${baseUrl}/s/${shop.slug}`;
+        const prefix = `${baseUrl}/${shop.slug}`;
         const categoryRows = await categories.findAll({
             where: {shop_id: shop.id, active: true},
             attributes: ['id', 'updatedAt'],
@@ -116,19 +116,18 @@ export class StoreCatalogService {
 
         const urls: Array<{loc: string; lastmod?: string}> = [
             {loc: `${prefix}`},
-            {loc: `${prefix}/store`},
         ];
 
         for (const category of categoryRows) {
             urls.push({
-                loc: `${prefix}/store/category/${category.id}`,
+                loc: `${prefix}/category/${category.id}`,
                 lastmod: category.updatedAt?.toISOString(),
             });
         }
 
         for (const product of productRows) {
             urls.push({
-                loc: `${prefix}/store/products/${product.id}`,
+                loc: `${prefix}/products/${product.id}`,
                 lastmod: product.updatedAt?.toISOString(),
             });
         }

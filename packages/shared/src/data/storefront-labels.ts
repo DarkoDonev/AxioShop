@@ -10,6 +10,9 @@ export interface StorefrontLabels {
     brand: {
         siteName: string;
         promoBar: string;
+        logoPrimary?: string;
+        logoAccent?: string;
+        logoTagline?: string;
     };
     nav: {
         home: string;
@@ -21,6 +24,8 @@ export interface StorefrontLabels {
         signOut: string;
     };
     hero: {
+        title: string;
+        titleAccent: string;
         eyebrow: string;
         subtitle: string;
         ctaPrimary: string;
@@ -54,6 +59,20 @@ export interface StorefrontLabels {
         newArrivals: {
             eyebrow: string;
             title: string;
+        };
+        topRated: {
+            title: string;
+        };
+        specialOffer: {
+            title: string;
+        };
+        bestsellers: {
+            title: string;
+        };
+        contactStrip: {
+            title: string;
+            phone: string;
+            address: string;
         };
     };
     product: {
@@ -195,6 +214,8 @@ export const DEFAULT_STOREFRONT_LABELS: StorefrontLabels = {
         signOut: 'Sign out',
     },
     hero: {
+        title: 'TOP PRODUCTS FOR',
+        titleAccent: 'TOP EXPERIENCES',
         eyebrow: 'New season',
         subtitle: 'Discover curated products, exclusive offers, and new arrivals — shop the way you would at any leading online store.',
         ctaPrimary: 'Shop collection',
@@ -233,6 +254,20 @@ export const DEFAULT_STOREFRONT_LABELS: StorefrontLabels = {
         newArrivals: {
             eyebrow: 'Just in',
             title: 'New arrivals',
+        },
+        topRated: {
+            title: 'Top rated',
+        },
+        specialOffer: {
+            title: 'Special offer',
+        },
+        bestsellers: {
+            title: 'Bestsellers',
+        },
+        contactStrip: {
+            title: 'Contact us',
+            phone: '+389 70 000 000',
+            address: 'Your city, North Macedonia',
         },
     },
     product: {

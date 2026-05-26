@@ -28,7 +28,10 @@
     <h3 class="text-sm font-semibold uppercase tracking-wide text-zinc-400">{{ appUi.ui.shop.storefrontLabels.previewTitle }}</h3>
     <p class="mt-1 text-xs text-zinc-500">{{ appUi.ui.shop.storefrontLabels.previewHint }}</p>
     <p class="mt-4 text-center text-xs font-medium tracking-wide">{{ labelsForm.controls.brand.controls.promoBar.value }}</p>
-    <p class="mt-6 text-2xl font-extrabold">{{ labelsForm.controls.brand.controls.siteName.value }}</p>
+    <p class="mt-6 text-2xl font-extrabold">
+      {{ labelsForm.controls.hero.controls['title'].value }}
+      <span class="text-sky-400">{{ labelsForm.controls.hero.controls['titleAccent'].value }}</span>
+    </p>
     <p class="mt-2 text-sm text-zinc-400">{{ labelsForm.controls.hero.controls['subtitle'].value }}</p>
   </section>
 
@@ -38,6 +41,9 @@
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
         <label class="block"><span class="ui-label">Store name (header)</span><input class="ui-input mt-1" formControlName="siteName" /></label>
         <label class="block sm:col-span-2"><span class="ui-label">Top promo bar</span><input class="ui-input mt-1" formControlName="promoBar" /></label>
+        <label class="block"><span class="ui-label">Logo line 1 (optional)</span><input class="ui-input mt-1" formControlName="logoPrimary" placeholder="e.g. DEMO" /></label>
+        <label class="block"><span class="ui-label">Logo line 2 — accent (optional)</span><input class="ui-input mt-1" formControlName="logoAccent" placeholder="e.g. SHOP" /></label>
+        <label class="block sm:col-span-2"><span class="ui-label">Logo tagline (optional)</span><input class="ui-input mt-1" formControlName="logoTagline" /></label>
       </div>
     </section>
 
@@ -57,6 +63,8 @@
     <section class="rounded-2xl border border-zinc-200 p-5" formGroupName="hero">
       <h3 class="text-base font-semibold text-zinc-900">Homepage hero</h3>
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block"><span class="ui-label">Title (line 1)</span><input class="ui-input mt-1" formControlName="title" /></label>
+        <label class="block"><span class="ui-label">Title accent (line 2, colored)</span><input class="ui-input mt-1" formControlName="titleAccent" /></label>
         <label class="block"><span class="ui-label">Eyebrow</span><input class="ui-input mt-1" formControlName="eyebrow" /></label>
         <label class="block"><span class="ui-label">Primary button</span><input class="ui-input mt-1" formControlName="ctaPrimary" /></label>
         <label class="block"><span class="ui-label">Secondary button</span><input class="ui-input mt-1" formControlName="ctaSecondary" /></label>
@@ -107,6 +115,24 @@
           <p class="sm:col-span-2 text-sm font-medium text-zinc-700">New arrivals</p>
           <label class="block"><span class="ui-label">Eyebrow</span><input class="ui-input mt-1" formControlName="eyebrow" /></label>
           <label class="block"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+        </div>
+        <div formGroupName="topRated" class="grid gap-3 sm:grid-cols-2">
+          <p class="sm:col-span-2 text-sm font-medium text-zinc-700">Top rated row</p>
+          <label class="block sm:col-span-2"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+        </div>
+        <div formGroupName="specialOffer" class="grid gap-3 sm:grid-cols-2">
+          <p class="sm:col-span-2 text-sm font-medium text-zinc-700">Special offer row</p>
+          <label class="block sm:col-span-2"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+        </div>
+        <div formGroupName="bestsellers" class="grid gap-3 sm:grid-cols-2">
+          <p class="sm:col-span-2 text-sm font-medium text-zinc-700">Bestsellers row</p>
+          <label class="block sm:col-span-2"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+        </div>
+        <div formGroupName="contactStrip" class="grid gap-3 sm:grid-cols-2">
+          <p class="sm:col-span-2 text-sm font-medium text-zinc-700">Contact strip (homepage footer)</p>
+          <label class="block"><span class="ui-label">Title</span><input class="ui-input mt-1" formControlName="title" /></label>
+          <label class="block"><span class="ui-label">Phone</span><input class="ui-input mt-1" formControlName="phone" /></label>
+          <label class="block sm:col-span-2"><span class="ui-label">Address</span><input class="ui-input mt-1" formControlName="address" /></label>
         </div>
       </div>
     </section>

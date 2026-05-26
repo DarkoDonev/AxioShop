@@ -40,6 +40,10 @@ export interface AppUi {
             noAccount: string;
             registerLink: string;
             failed: string;
+            wrongRoleAdmin: string;
+            wrongRoleShop: string;
+            notForThisShop: string;
+            continueWithoutLogin: string;
         };
         register: {
             eyebrow: string;
@@ -445,14 +449,18 @@ export const APP_UI_MK: AppUi = {
     },
     auth: {
         login: {
-            eyebrow: 'Пристап до сметка',
-            title: 'Најава',
+            eyebrow: 'Најава',
+            title: 'Пристап до сметката',
             invalid: 'Внесете важечка е-пошта и лозинка.',
             submit: 'Најави се',
             submitting: 'Се најавува...',
             noAccount: 'Немате сметка?',
             registerLink: 'Регистрација',
             failed: 'Најавата не успеа. Обидете се повторно.',
+            wrongRoleAdmin: 'Оваа најава е само за купувачи (customer). Админ: /admin/dashboard · Продавница: /shop/dashboard · Или регистрирајте нова сметка за купување.',
+            wrongRoleShop: 'Оваа најава е само за купувачи. Отворете /shop/dashboard за панелот на продавницата.',
+            notForThisShop: 'Сметката не е регистрирана за оваа продавница. Регистрирајте се повторно на оваа продавница.',
+            continueWithoutLogin: 'Продолжи без најава (каталог)',
         },
         register: {
             eyebrow: 'Регистрација на купувач',
@@ -840,7 +848,7 @@ export const APP_UI_MK: AppUi = {
             title: 'Идентитет на продавницата',
             subtitle: 'Slug, logo и боја — се прикажуваат на storefront и во sidebar.',
             slug: 'URL slug',
-            slugHint: 'Линкот за споделување: /s/vashiot-slug',
+            slugHint: 'Линкот за споделување: /vashiot-slug',
             storeName: 'Име на продавницата',
             accentColor: 'Accent боја',
             accentHint: 'Hex формат, на пр. #d97706',

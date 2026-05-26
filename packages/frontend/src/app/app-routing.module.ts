@@ -26,11 +26,15 @@ import {CartComponent} from './_components/cart/cart.component';
 import {CheckoutComponent} from './_components/checkout/checkout.component';
 import {OrderConfirmationComponent} from './_components/order-confirmation/order-confirmation.component';
 import {RoleGuard} from './_guards/role.guard';
+import {PublicHomeGuard} from './_guards/public-home.guard';
 
 const storefrontChildren: Routes = [
-  {path: '', component: StoreBrowseComponent},
+  {path: '', component: LandingComponent},
+  {path: 'store', component: StoreBrowseComponent},
   {path: 'category/:categoryId', component: StoreBrowseComponent},
   {path: 'products/:id', component: StoreProductComponent},
+  {path: 'store/category/:categoryId', redirectTo: 'category/:categoryId', pathMatch: 'full'},
+  {path: 'store/products/:id', redirectTo: 'products/:id', pathMatch: 'full'},
   {path: 'cart', component: CartComponent},
   {path: 'checkout', component: CheckoutComponent},
   {path: 'order-confirmation/:id', component: OrderConfirmationComponent},
@@ -40,13 +44,26 @@ const storefrontChildren: Routes = [
   {path: 'account/orders/:id', component: AccountOrderDetailComponent, canActivate: [RoleGuard], data: {roles: ['customer']}},
 ];
 
+/** Old `/s/{slug}/...` URLs → `/{slug}/...` */
+const legacyStorefrontRedirects: Routes = [
+  {path: 's/:shopSlug', redirectTo: '/:shopSlug', pathMatch: 'full'},
+  {path: 's/:shopSlug/products/:id', redirectTo: '/:shopSlug/products/:id'},
+  {path: 's/:shopSlug/category/:categoryId', redirectTo: '/:shopSlug/category/:categoryId'},
+  {path: 's/:shopSlug/cart', redirectTo: '/:shopSlug/cart'},
+  {path: 's/:shopSlug/checkout', redirectTo: '/:shopSlug/checkout'},
+  {path: 's/:shopSlug/login', redirectTo: '/:shopSlug/login'},
+  {path: 's/:shopSlug/register', redirectTo: '/:shopSlug/register'},
+  {path: 's/:shopSlug/account', redirectTo: '/:shopSlug/account'},
+  {path: 's/:shopSlug/account/orders/:id', redirectTo: '/:shopSlug/account/orders/:id'},
+  {path: 's/:shopSlug/order-confirmation/:id', redirectTo: '/:shopSlug/order-confirmation/:id'},
+  {path: 's/:shopSlug/store', redirectTo: '/:shopSlug/store', pathMatch: 'full'},
+  {path: 's/:shopSlug/store/products/:id', redirectTo: '/:shopSlug/products/:id'},
+  {path: 's/:shopSlug/store/category/:categoryId', redirectTo: '/:shopSlug/category/:categoryId'},
+];
+
 const routes: Routes = [
-  {path: '', component: ShopDirectoryComponent},
-  {
-    path: 's/:shopSlug',
-    component: StorefrontShellComponent,
-    children: storefrontChildren,
-  },
+  {path: '', component: ShopDirectoryComponent, canActivate: [PublicHomeGuard]},
+  ...legacyStorefrontRedirects,
   {path: 'store', redirectTo: '', pathMatch: 'full'},
   {path: 'cart', redirectTo: '', pathMatch: 'full'},
   {path: 'checkout', redirectTo: '', pathMatch: 'full'},
@@ -83,6 +100,11 @@ const routes: Routes = [
       {path: 'settings', component: ShopSettingsComponent},
       {path: 'home', redirectTo: 'dashboard', pathMatch: 'full'},
     ],
+  },
+  {
+    path: ':shopSlug',
+    component: StorefrontShellComponent,
+    children: storefrontChildren,
   },
   {path: '**', redirectTo: ''},
 ];

@@ -22,6 +22,10 @@
     </p>
     <p *ngIf="loginError" class="ui-alert-error mt-4">{{ loginError }}</p>
 
+    <a [routerLink]="[] | homeLink" class="mt-4 block text-center text-sm font-medium text-zinc-600 hover:text-zinc-900">
+      {{ appUi.ui.auth.login.continueWithoutLogin }}
+    </a>
+
     <button type="submit" class="ui-btn-primary mt-6 w-full" [disabled]="isLoggingIn">
       {{ isLoggingIn ? appUi.ui.auth.login.submitting : appUi.ui.auth.login.submit }}
     </button>

@@ -1,12 +1,14 @@
 /**
- * Seeds categories and products with photos for the shop user.
+ * Seeds demo shop catalog, storefront copy, and product images.
  *
  * Usage:
  *   npm run seed-catalog
  *   npm run seed-catalog -- --force-images   # re-download images for existing products
+ *   npm run seed-catalog -- --force-labels   # overwrite storefront text settings
  *
  * Requires: DB env vars in .env, migrations applied.
  * Creates shop@axioshop.local (password: Shop123!) if no shop user exists.
+ * Store slug: demo-shop — edit copy in Shop → Storefront labels after seeding.
  */
 import fs from 'fs';
 import path from 'path';
@@ -16,13 +18,21 @@ import roles from '../sequelize/models/Role';
 import user_roles from '../sequelize/models/UserRole';
 import categories from '../sequelize/models/Category';
 import products from '../sequelize/models/Product';
+import shops from '../sequelize/models/Shop';
+import shop_storefront_settings from '../sequelize/models/ShopStorefrontSettings';
 import {encryptPassword} from '../utils/encrypt-password';
 import {getProductUploadDir, getProductImageRelativePath} from '../utils/productUpload';
 import {ProductSizesService} from '../services/ProductSizesService';
+import {
+    buildDemoStorefrontLabelsSeed,
+    DEMO_SHOP_DISPLAY_NAME,
+    DEMO_SHOP_SLUG,
+} from 'axioshop-shared/src/data/demo-storefront-labels-seed';
 
 require('dotenv').config();
 
 const FORCE_IMAGES = process.argv.includes('--force-images');
+const FORCE_LABELS = process.argv.includes('--force-labels');
 
 const SHOP_USER = {
     name: 'Demo',
@@ -333,7 +343,9 @@ async function resolveShopUserId(): Promise<number> {
     });
 
     if (existingShopUsers.length) {
-        return existingShopUsers[0].id;
+        const shopUserId = existingShopUsers[0].id;
+        await ensureDemoShopRecord(shopUserId);
+        return shopUserId;
     }
 
     const password = await encryptPassword(SHOP_USER.password);
@@ -352,7 +364,66 @@ async function resolveShopUserId(): Promise<number> {
     });
 
     console.log(`Created shop user: ${SHOP_USER.email} / ${SHOP_USER.password}`);
-    return shopUser.id;
+    const shopUserId = shopUser.id;
+    await ensureDemoShopRecord(shopUserId);
+    return shopUserId;
+}
+
+async function ensureDemoShopRecord(shopUserId: number): Promise<void> {
+    const existing = await shops.findOne({where: {owner_user_id: shopUserId}});
+    if (!existing) {
+        await shops.create({
+            slug: DEMO_SHOP_SLUG,
+            name: DEMO_SHOP_DISPLAY_NAME,
+            owner_user_id: shopUserId,
+            active: true,
+        });
+        console.log(`Created shop: /${DEMO_SHOP_SLUG}`);
+        return;
+    }
+
+    const updates: {slug?: string; name?: string} = {};
+    if (existing.slug !== DEMO_SHOP_SLUG) {
+        updates.slug = DEMO_SHOP_SLUG;
+    }
+    if (existing.name !== DEMO_SHOP_DISPLAY_NAME) {
+        updates.name = DEMO_SHOP_DISPLAY_NAME;
+    }
+    if (Object.keys(updates).length) {
+        await existing.update(updates);
+        console.log(`Updated shop record → /${DEMO_SHOP_SLUG} (${DEMO_SHOP_DISPLAY_NAME})`);
+    }
+}
+
+async function seedStorefrontSettings(shopUserId: number): Promise<void> {
+    const labelOverrides = buildDemoStorefrontLabelsSeed({
+        siteName: DEMO_SHOP_DISPLAY_NAME,
+        phone: SHOP_USER.mobile_phone,
+    });
+
+    const existing = await shop_storefront_settings.findOne({
+        where: {shop_user_id: shopUserId},
+    });
+
+    if (existing && Object.keys(existing.labels ?? {}).length > 0 && !FORCE_LABELS) {
+        console.log('Storefront labels: skipped (already set; use --force-labels to reset)');
+        return;
+    }
+
+    if (existing) {
+        await existing.update({
+            locale: 'mk',
+            labels: labelOverrides,
+        });
+        console.log('Storefront labels: updated (mk, Demo Shop copy)');
+    } else {
+        await shop_storefront_settings.create({
+            shop_user_id: shopUserId,
+            locale: 'mk',
+            labels: labelOverrides,
+        });
+        console.log('Storefront labels: created (mk, Demo Shop copy)');
+    }
 }
 
 async function ensureCategory(shopUserId: number, name: string): Promise<number> {
@@ -427,6 +498,9 @@ async function main(): Promise<void> {
     await sequelizeConnection.authenticate();
     const shopUserId = await resolveShopUserId();
     console.log(`Shop user id: ${shopUserId}\n`);
+
+    await seedStorefrontSettings(shopUserId);
+    console.log('');
 
     let created = 0;
     let updated = 0;

@@ -10,8 +10,8 @@ export class ShopLinkPipe implements PipeTransform {
   }
 
   transform(value: string | string[] | null | undefined): string[] {
-    if (value == null) {
-      return this.shopContext.link();
+    if (value == null || value === '') {
+      return this.shopContext.link('store');
     }
     const segments = (Array.isArray(value) ? value : [value]).map(segment => String(segment));
     return this.shopContext.link(...segments);

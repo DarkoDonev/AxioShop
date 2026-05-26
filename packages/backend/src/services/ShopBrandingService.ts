@@ -41,7 +41,7 @@ export class ShopBrandingService {
         } | undefined;
 
         const base = frontendBaseUrl.replace(/\/$/, '');
-        const storePath = `/s/${shop.slug}`;
+        const storePath = `/${shop.slug}`;
         const storeUrl = `${base}${storePath}`;
         const shareUrl = storeUrl;
 

@@ -1,7 +1,7 @@
 <nav class="shop-breadcrumb">
-  <a [routerLink]="'' | shopLink">{{ l.store.breadcrumbHome }}</a>
+  <a [routerLink]="[] | homeLink">{{ l.store.breadcrumbHome }}</a>
   <span>/</span>
-  <a [routerLink]="'store' | shopLink">{{ l.store.breadcrumbShop }}</a>
+  <a [routerLink]="'' | shopLink">{{ l.store.breadcrumbShop }}</a>
   <span *ngIf="selectedCategory">/</span>
   <span *ngIf="selectedCategory" class="text-zinc-900">{{ selectedCategory.name }}</span>
 </nav>
@@ -59,7 +59,7 @@
 
     <div *ngIf="!isLoading && !products.length" class="rounded-xl border border-dashed border-zinc-200 py-20 text-center">
       <p class="text-zinc-500">{{ emptyMessage }}</p>
-      <a [routerLink]="'store' | shopLink" class="shop-btn-primary mt-4 inline-flex text-xs">{{ l.store.browseAll }}</a>
+      <a [routerLink]="'' | shopLink" class="shop-btn-primary mt-4 inline-flex text-xs">{{ l.store.browseAll }}</a>
     </div>
 
     <div *ngIf="!isLoading && products.length" class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">

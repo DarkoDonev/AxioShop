@@ -1,7 +1,7 @@
 <nav class="shop-breadcrumb">
-  <a [routerLink]="'' | shopLink">{{ l.store.breadcrumbHome }}</a>
+  <a [routerLink]="[] | homeLink">{{ l.store.breadcrumbHome }}</a>
   <span>/</span>
-  <a [routerLink]="'store' | shopLink">{{ l.store.breadcrumbShop }}</a>
+  <a [routerLink]="'' | shopLink">{{ l.store.breadcrumbShop }}</a>
   <span>/</span>
   <span class="text-zinc-900">{{ product?.name || 'Product' }}</span>
 </nav>
@@ -87,6 +87,6 @@
       </button>
     </div>
 
-    <a [routerLink]="'store' | shopLink" class="mt-6 text-sm font-medium text-zinc-500 hover:text-zinc-900">{{ l.product.backToShop }}</a>
+    <a [routerLink]="'' | shopLink" class="mt-6 text-sm font-medium text-zinc-500 hover:text-zinc-900">{{ l.product.backToShop }}</a>
   </div>
 </div>

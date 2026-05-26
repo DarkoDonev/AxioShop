@@ -19,6 +19,7 @@ import {AdminShopsComponent} from './_components/admin-shops/admin-shops.compone
 import {AuthHandoffComponent} from './_components/auth-handoff/auth-handoff.component';
 import {StorefrontShellComponent} from './_components/storefront-shell/storefront-shell.component';
 import {ShopLinkPipe} from './_pipes/shop-link.pipe';
+import {HomeLinkPipe} from './_pipes/home-link.pipe';
 import {ShopLayoutComponent} from './_components/shop-layout/shop-layout.component';
 import {ShopDashboardComponent} from './_components/shop-dashboard/shop-dashboard.component';
 import {ShopCatalogComponent} from './_components/shop-catalog/shop-catalog.component';
@@ -48,6 +49,7 @@ import {ShopDirectoryComponent} from './_components/shop-directory/shop-director
     ShopDirectoryComponent,
     StorefrontShellComponent,
     ShopLinkPipe,
+    HomeLinkPipe,
     LandingComponent,
     RegisterComponent,
     LoginComponent,

@@ -240,7 +240,7 @@ export class ShopProductDetailComponent implements OnInit {
     if (!slug || !this.product?.id) {
       return;
     }
-    const path = `/s/${slug}/products/${this.product.id}`;
+    const path = `/${slug}/products/${this.product.id}`;
     window.open(path, '_blank', 'noopener,noreferrer');
   }
 

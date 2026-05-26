@@ -60,6 +60,7 @@ export class RegisterComponent {
           ...response.user,
           accessToken: response.accessToken,
         });
+        this.tokenStorageService.saveShopSlug(shopSlug);
         this.registrationMessage = this.appUi.ui.auth.register.success;
         this.isRegistering = false;
         this.router.navigate(this.shopContext.link());

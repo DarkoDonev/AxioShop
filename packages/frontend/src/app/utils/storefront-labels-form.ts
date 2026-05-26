@@ -5,6 +5,9 @@ export type StorefrontLabelsForm = FormGroup<{
   brand: FormGroup<{
     siteName: FormControl<string>;
     promoBar: FormControl<string>;
+    logoPrimary: FormControl<string>;
+    logoAccent: FormControl<string>;
+    logoTagline: FormControl<string>;
   }>;
   nav: FormGroup<Record<string, FormControl<string>>>;
   hero: FormGroup<Record<string, FormControl<string>>>;
@@ -17,6 +20,10 @@ export type StorefrontLabelsForm = FormGroup<{
     featured: FormGroup<Record<string, FormControl<string>>>;
     promo: FormGroup<Record<string, FormControl<string>>>;
     newArrivals: FormGroup<Record<string, FormControl<string>>>;
+    topRated: FormGroup<Record<string, FormControl<string>>>;
+    specialOffer: FormGroup<Record<string, FormControl<string>>>;
+    bestsellers: FormGroup<Record<string, FormControl<string>>>;
+    contactStrip: FormGroup<Record<string, FormControl<string>>>;
   }>;
   product: FormGroup<Record<string, FormControl<string>>>;
   cart: FormGroup<Record<string, FormControl<string>>>;
@@ -29,6 +36,10 @@ export type StorefrontLabelsForm = FormGroup<{
 
 function requiredControl(value: string): FormControl<string> {
   return new FormControl(value, {nonNullable: true, validators: [Validators.required]});
+}
+
+function optionalControl(value: string | undefined): FormControl<string> {
+  return new FormControl(value ?? '', {nonNullable: true});
 }
 
 function groupFromStrings(values: Record<string, string>): FormGroup<Record<string, FormControl<string>>> {
@@ -51,6 +62,9 @@ export function buildStorefrontLabelsForm(labels: StorefrontLabels): StorefrontL
     brand: new FormGroup({
       siteName: requiredControl(labels.brand.siteName),
       promoBar: requiredControl(labels.brand.promoBar),
+      logoPrimary: optionalControl(labels.brand.logoPrimary),
+      logoAccent: optionalControl(labels.brand.logoAccent),
+      logoTagline: optionalControl(labels.brand.logoTagline),
     }),
     nav: groupFromStrings(labels.nav),
     hero: groupFromStrings(labels.hero),
@@ -60,6 +74,10 @@ export function buildStorefrontLabelsForm(labels: StorefrontLabels): StorefrontL
       featured: groupFromStrings(labels.sections.featured),
       promo: groupFromStrings(labels.sections.promo),
       newArrivals: groupFromStrings(labels.sections.newArrivals),
+      topRated: groupFromStrings(labels.sections.topRated),
+      specialOffer: groupFromStrings(labels.sections.specialOffer),
+      bestsellers: groupFromStrings(labels.sections.bestsellers),
+      contactStrip: groupFromStrings(labels.sections.contactStrip),
     }),
     product: groupFromStrings(labels.product),
     cart: groupFromStrings(labels.cart),
@@ -72,5 +90,16 @@ export function buildStorefrontLabelsForm(labels: StorefrontLabels): StorefrontL
 }
 
 export function labelsFromForm(form: StorefrontLabelsForm): StorefrontLabels {
-  return form.getRawValue() as StorefrontLabels;
+  const raw = form.getRawValue() as StorefrontLabels;
+  const brand = {...raw.brand};
+  if (!brand.logoPrimary?.trim()) {
+    delete brand.logoPrimary;
+  }
+  if (!brand.logoAccent?.trim()) {
+    delete brand.logoAccent;
+  }
+  if (!brand.logoTagline?.trim()) {
+    delete brand.logoTagline;
+  }
+  return {...raw, brand};
 }

@@ -1,6 +1,6 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {Subject, Subscription, debounceTime, distinctUntilChanged, forkJoin} from 'rxjs';
+import {Subject, Subscription, debounceTime, distinctUntilChanged, forkJoin, of} from 'rxjs';
 import {ProductSortOption, StoreCategory} from '@shared/api/StoreController-types';
 import {IProduct} from '@shared/db-models/IProduct';
 import {CartService} from '../../_services/cart.service';
@@ -10,6 +10,7 @@ import {AppUiService} from '../../_services/app-ui.service';
 import {StorefrontLabelsService} from '../../_services/storefront-labels.service';
 import {StorefrontLabels} from '@shared/data/storefront-labels';
 import {StorefrontContextService} from '../../_services/storefront-context.service';
+import {storefrontPublicPath} from '../../_utils/storefront-path';
 
 @Component({
   selector: 'app-store-browse',
@@ -90,9 +91,13 @@ export class StoreBrowseComponent implements OnInit, OnDestroy {
   }
 
   loadData(): void {
+    const slug = this.shopContext.resolveSlug(this.route);
+    if (!slug) {
+      return;
+    }
+
     this.isLoading = true;
     this.error = '';
-    const slug = this.shopContext.slug!;
     forkJoin({
       categories: this.storeService.getCategories(slug),
       products: this.fetchProducts(),
@@ -129,14 +134,14 @@ export class StoreBrowseComponent implements OnInit, OnDestroy {
   selectCategory(categoryId: number | null): void {
     const query = this.buildQueryParams();
     if (categoryId == null) {
-      this.router.navigate(this.shopContext.link('store'), {queryParams: query});
+      this.router.navigate(this.shopContext.link(), {queryParams: query});
       return;
     }
-    this.router.navigate(this.shopContext.link('store', 'category', String(categoryId)), {queryParams: query});
+    this.router.navigate(this.shopContext.link('category', String(categoryId)), {queryParams: query});
   }
 
   viewProduct(product: IProduct): void {
-    this.router.navigate(this.shopContext.link('store', 'products', String(product.id!)));
+    this.router.navigate(this.shopContext.link('products', String(product.id!)));
   }
 
   addToCart(product: IProduct, event?: Event): void {
@@ -166,7 +171,11 @@ export class StoreBrowseComponent implements OnInit, OnDestroy {
   }
 
   private fetchProducts() {
-    return this.storeService.getProducts(this.shopContext.slug!, {
+    const slug = this.shopContext.resolveSlug(this.route);
+    if (!slug) {
+      return of([]);
+    }
+    return this.storeService.getProducts(slug, {
       categoryId: this.selectedCategoryId ?? undefined,
       search: this.searchQuery,
       sort: this.sort,
@@ -207,10 +216,10 @@ export class StoreBrowseComponent implements OnInit, OnDestroy {
     const description = categoryName
       ? `${categoryName} — ${this.products.length} ${this.l.store.productCountSuffix} ${siteName}.`
       : `${this.l.hero.subtitle} ${siteName}.`;
-    const slug = this.shopContext.slug!;
+    const slug = this.shopContext.resolveSlug(this.route)!;
     const path = this.selectedCategoryId != null
-      ? `/s/${slug}/category/${this.selectedCategoryId}`
-      : `/s/${slug}`;
+      ? storefrontPublicPath(slug, 'category', String(this.selectedCategoryId))
+      : storefrontPublicPath(slug);
 
     this.seo.update({
       title,

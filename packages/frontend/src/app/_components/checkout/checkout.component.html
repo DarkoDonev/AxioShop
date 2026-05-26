@@ -1,5 +1,5 @@
 <nav class="shop-breadcrumb">
-  <a [routerLink]="'' | shopLink">{{ l.store.breadcrumbHome }}</a>
+  <a [routerLink]="[] | homeLink">{{ l.store.breadcrumbHome }}</a>
   <span>/</span>
   <a [routerLink]="'cart' | shopLink">{{ l.cart.breadcrumb }}</a>
   <span>/</span>
@@ -81,27 +81,34 @@
   </form>
 
   <aside class="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
-    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900">{{ l.checkout.yourOrder }}</h2>
-    <ul class="mt-6 max-h-64 space-y-4 overflow-y-auto">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900">{{ l.cart.summary }}</h2>
+    <ul class="mt-6 max-h-64 space-y-4 overflow-y-auto border-b border-zinc-200 pb-6">
       <li *ngFor="let line of lines" class="flex justify-between gap-3 text-sm">
         <span class="text-zinc-600">
           {{ line.product.name }}<ng-container *ngIf="line.size_label"> ({{ l.cart.size }}: {{ line.size_label }})</ng-container>
           × {{ line.quantity }}
         </span>
-        <span class="shrink-0 font-medium text-zinc-900">{{ formatPrice(lineTotal(line)) }}</span>
+        <span class="shrink-0 text-right">
+          <span *ngIf="hasDiscount(line)" class="block text-xs text-zinc-400 line-through">{{ formatPrice(originalLineTotal(line)) }}</span>
+          <span class="font-medium text-zinc-900">{{ formatPrice(lineTotal(line)) }}</span>
+        </span>
       </li>
     </ul>
-    <div class="mt-6 space-y-2 border-t border-zinc-200 pt-6 text-sm">
+    <div class="mt-6 space-y-3 text-sm">
       <div class="flex justify-between text-zinc-600">
         <span>{{ l.cart.subtotal }}</span>
-        <span>{{ formatPrice(subtotal) }}</span>
+        <span class="font-medium text-zinc-900">{{ formatPrice(subtotal) }}</span>
+      </div>
+      <div *ngIf="totalSavings > 0" class="flex justify-between text-emerald-700">
+        <span>{{ l.cart.totalSaved }}</span>
+        <span class="font-medium">−{{ formatPrice(totalSavings) }}</span>
       </div>
       <div class="flex justify-between text-zinc-600">
         <span>{{ l.cart.delivery }}</span>
-        <span [class.text-accent-600]="isFreeDelivery">{{ isFreeDelivery ? l.cart.deliveryFree : formatPrice(deliveryFee) }}</span>
+        <span class="font-medium" [class.text-accent-600]="isFreeDelivery">{{ isFreeDelivery ? l.cart.deliveryFree : formatPrice(deliveryFee) }}</span>
       </div>
     </div>
-    <div class="mt-4 flex justify-between border-t border-zinc-200 pt-4 text-lg font-bold">
+    <div class="mt-4 flex justify-between border-t border-zinc-200 pt-4 text-base font-bold">
       <span>{{ l.cart.total }}</span>
       <span>{{ formatPrice(total) }}</span>
     </div>

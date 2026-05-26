@@ -16,9 +16,11 @@ export const STOREFRONT_LABELS_MK: StorefrontLabels = {
         signOut: 'Одјава',
     },
     hero: {
+        title: 'ОДЛИЧНИ ПРОИЗВОДИ ЗА',
+        titleAccent: 'ОДЛИЧНО ИСКУСТВО',
         eyebrow: 'Нова сезона',
         subtitle: 'Откријте избрани производи, ексклузивни понуди и нови пристигнувања — купувајте како во водечка онлајн продавница.',
-        ctaPrimary: 'Купи колекција',
+        ctaPrimary: 'СИТЕ ПРОИЗВОДИ',
         ctaSecondary: 'Прегледај продавница',
         trendingBadge: 'Во тренд',
         featuredFallback: 'Производите наскоро пристигнуваат',
@@ -54,6 +56,20 @@ export const STOREFRONT_LABELS_MK: StorefrontLabels = {
         newArrivals: {
             eyebrow: 'Току што пристигна',
             title: 'Нови пристигнувања',
+        },
+        topRated: {
+            title: 'Најдобро оценети',
+        },
+        specialOffer: {
+            title: 'Специјална понуда',
+        },
+        bestsellers: {
+            title: 'Најпродавани',
+        },
+        contactStrip: {
+            title: 'Контакт',
+            phone: '+389 70 000 000',
+            address: 'Северна Македонија',
         },
     },
     product: {
@@ -164,7 +180,7 @@ export const STOREFRONT_LABELS_MK: StorefrontLabels = {
         noProducts: 'Нема производи во оваа категорија.',
         noSearchResults: 'Нема производи што одговараат на пребарувањето.',
         browseAll: 'Прегледај сè',
-        searchPlaceholder: 'Пребарај производи…',
+        searchPlaceholder: 'Пребарај производи...',
         sortLabel: 'Подреди по',
         sortNameAsc: 'Име (А–Ш)',
         sortNameDesc: 'Име (Ш–А)',

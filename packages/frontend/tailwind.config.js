@@ -7,6 +7,14 @@ module.exports = {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       colors: {
+        moto: {
+          50: '#eff6ff',
+          100: '#dbeafe',
+          400: '#60a5fa',
+          500: '#4a9fe8',
+          600: '#3b8fd9',
+          700: '#2d7bc4',
+        },
         brand: {
           50: '#f8fafc',
           100: '#f1f5f9',

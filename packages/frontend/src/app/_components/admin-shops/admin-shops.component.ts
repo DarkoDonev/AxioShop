@@ -251,7 +251,7 @@ export class AdminShopsComponent implements OnInit {
   }
 
   openStorefront(shop: AdminShopListItem): void {
-    window.open(`${environment.siteUrl}/s/${shop.slug}`, '_blank', 'noopener');
+    window.open(`${environment.siteUrl}/${shop.slug}`, '_blank', 'noopener');
   }
 
   formatRevenue(value: number): string {
