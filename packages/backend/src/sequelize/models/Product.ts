@@ -15,6 +15,7 @@ import {IProduct} from "axioshop-shared/src/db-models/IProduct";
 import users from "./User";
 import categories from "./Category";
 import product_sizes from "./ProductSize";
+import shops from "./Shop";
 
 @Table({
     charset: 'utf8mb4',
@@ -60,6 +61,14 @@ export default class products extends Model<IProduct> {
         defaultValue: 0,
     })
     declare price: number;
+
+
+    @ForeignKey(() => shops)
+    @Column({
+        type: DataType.INTEGER,
+        allowNull: true,
+    })
+    declare shop_id: number | null;
 
     @Column({
         type: DataType.DECIMAL(10, 2),

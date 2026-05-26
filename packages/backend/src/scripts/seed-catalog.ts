@@ -453,6 +453,11 @@ async function seedProduct(
         where: {shop_user_id: shopUserId, name: item.name},
     });
 
+    const shop = await shops.findOne({
+        where: {owner_user_id: shopUserId},
+    });
+
+
     if (existing && existing.image_path && !FORCE_IMAGES) {
         if (item.sizes?.length) {
             await sizesService.syncProductSizes(existing.id, item.sizes);
@@ -475,6 +480,7 @@ async function seedProduct(
         discount_price: item.discount_price ?? null,
         image_path: imagePath,
         active: true,
+        shop_id: shop.id
     };
 
     if (existing) {
