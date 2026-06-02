@@ -1,5 +1,5 @@
-import categories from "../sequelize/models/Category";
-import products from "../sequelize/models/Product";
+import Category from "../sequelize/models/Category";
+import Product from "../sequelize/models/Product";
 import {HttpError} from "routing-controllers";
 import {StoreCategory, StoreInfoResponse} from "axioshop-shared/src/api/StoreController-types";
 import {StoreShopResolver} from "./StoreShopResolver";
@@ -32,12 +32,12 @@ export class StoreCatalogService {
 
     public async listCategories(): Promise<StoreCategory[]> {
         const shopUserId = await this.shopResolver.getShopUserId();
-        const rows = await categories.findAll({
+        const rows = await Category.findAll({
             where: {shop_user_id: shopUserId, active: true},
             order: [['name', 'ASC']],
         });
 
-        const activeProducts = await products.findAll({
+        const activeProducts = await Product.findAll({
             attributes: ['category_id'],
             where: {shop_user_id: shopUserId, active: true},
         });
@@ -70,7 +70,7 @@ export class StoreCatalogService {
             where.category_id = categoryId;
         }
 
-        const rows = await products.findAll({
+        const rows = await Product.findAll({
             where,
             order: [['name', 'ASC']],
         });
@@ -79,7 +79,7 @@ export class StoreCatalogService {
 
     public async getProduct(productId: number) {
         const shopUserId = await this.shopResolver.getShopUserId();
-        const row = await products.findOne({
+        const row = await Product.findOne({
             where: {id: productId, shop_user_id: shopUserId, active: true},
         });
         if (!row) {
@@ -89,7 +89,7 @@ export class StoreCatalogService {
     }
 
     private async ensureActiveCategory(shopUserId: number, categoryId: number) {
-        const category = await categories.findOne({
+        const category = await Category.findOne({
             where: {id: categoryId, shop_user_id: shopUserId, active: true},
         });
         if (!category) {
@@ -97,7 +97,7 @@ export class StoreCatalogService {
         }
     }
 
-    private toPlainProduct(row: products) {
+    private toPlainProduct(row: Product) {
         const plain = row.get({plain: true});
         return {
             ...plain,

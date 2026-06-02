@@ -10,7 +10,7 @@ module.exports = {
     async up(queryInterface) {
         const now = new Date();
         await queryInterface.bulkInsert(
-            'roles',
+            'Role',
             roles.map(role => ({
                 ...role,
                 createdAt: now,
@@ -23,7 +23,7 @@ module.exports = {
     },
 
     async down(queryInterface) {
-        await queryInterface.bulkDelete('roles', {
+        await queryInterface.bulkDelete('Role', {
             name: roles.map(role => role.name),
         });
     },

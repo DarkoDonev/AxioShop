@@ -12,12 +12,13 @@ import {
 } from "sequelize-typescript";
 import {IProduct} from "axioshop-shared/src/db-models/IProduct";
 import users from "./User";
-import categories from "./Category";
+import Category from "./Category";
 
 @Table({
     charset: 'utf8mb4',
+    tableName: 'Product'
 })
-export default class products extends Model<IProduct> {
+export default class Product extends Model<IProduct> {
     @PrimaryKey
     @AutoIncrement
     @Column({
@@ -39,7 +40,7 @@ export default class products extends Model<IProduct> {
     })
     declare shop_user_id: number;
 
-    @ForeignKey(() => categories)
+    @ForeignKey(() => Category)
     @Column({
         type: DataType.INTEGER,
         allowNull: true,
@@ -95,6 +96,6 @@ export default class products extends Model<IProduct> {
     @BelongsTo(() => users, 'shop_user_id')
     declare shopUser: users;
 
-    @BelongsTo(() => categories, 'category_id')
-    declare category: categories | null;
+    @BelongsTo(() => Category, 'category_id')
+    declare category: Category | null;
 }

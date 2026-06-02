@@ -1,4 +1,4 @@
-import shop_storefront_settings from "../sequelize/models/ShopStorefrontSettings";
+import ShopStorefrontSettings from "../sequelize/models/ShopStorefrontSettings";
 import {
     isDeliveryMode,
     normalizeStoreDelivery,
@@ -18,21 +18,21 @@ import {
 
 export class StorefrontLabelsService {
     public async getLocale(shopUserId: number): Promise<StoreLocale> {
-        const row = await shop_storefront_settings.findOne({
+        const row = await ShopStorefrontSettings.findOne({
             where: {shop_user_id: shopUserId},
         });
         return this.normalizeLocale(row?.locale);
     }
 
     public async getDelivery(shopUserId: number): Promise<StoreDeliverySettings> {
-        const row = await shop_storefront_settings.findOne({
+        const row = await ShopStorefrontSettings.findOne({
             where: {shop_user_id: shopUserId},
         });
         return this.deliveryFromRow(row);
     }
 
     public async getSettings(shopUserId: number, siteNameFallback?: string): Promise<StorefrontSettingsResponse> {
-        const row = await shop_storefront_settings.findOne({
+        const row = await ShopStorefrontSettings.findOne({
             where: {shop_user_id: shopUserId},
         });
         const locale = this.normalizeLocale(row?.locale);
@@ -45,7 +45,7 @@ export class StorefrontLabelsService {
         siteNameFallback?: string,
         locale?: StoreLocale,
     ): Promise<StorefrontLabels> {
-        const row = await shop_storefront_settings.findOne({
+        const row = await ShopStorefrontSettings.findOne({
             where: {shop_user_id: shopUserId},
         });
         const resolvedLocale = locale ?? this.normalizeLocale(row?.locale);
@@ -60,14 +60,14 @@ export class StorefrontLabelsService {
     }
 
     public async getOverrides(shopUserId: number): Promise<Partial<StorefrontLabels>> {
-        const row = await shop_storefront_settings.findOne({
+        const row = await ShopStorefrontSettings.findOne({
             where: {shop_user_id: shopUserId},
         });
         return row?.labels ?? {};
     }
 
     public async update(shopUserId: number, body: UpdateStorefrontSettingsBody): Promise<StorefrontSettingsResponse> {
-        const existing = await shop_storefront_settings.findOne({
+        const existing = await ShopStorefrontSettings.findOne({
             where: {shop_user_id: shopUserId},
         });
         const currentLocale = this.normalizeLocale(existing?.locale);
@@ -97,7 +97,7 @@ export class StorefrontLabelsService {
                 delivery_fee: nextDelivery.fee,
             });
         } else {
-            await shop_storefront_settings.create({
+            await ShopStorefrontSettings.create({
                 shop_user_id: shopUserId,
                 locale: nextLocale,
                 labels: overrides,
@@ -109,7 +109,7 @@ export class StorefrontLabelsService {
         return this.getSettings(shopUserId);
     }
 
-    private deliveryFromRow(row: shop_storefront_settings | null): StoreDeliverySettings {
+    private deliveryFromRow(row: ShopStorefrontSettings | null): StoreDeliverySettings {
         if (!row) {
             return normalizeStoreDelivery(null);
         }

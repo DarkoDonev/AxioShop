@@ -1,9 +1,9 @@
 import {Op} from "sequelize";
 import {HttpError} from "routing-controllers";
-import products from "../sequelize/models/Product";
-import categories from "../sequelize/models/Category";
-import orders from "../sequelize/models/Order";
-import order_items from "../sequelize/models/OrderItem";
+import Product from "../sequelize/models/Product";
+import Category from "../sequelize/models/Category";
+import Order from "../sequelize/models/Order";
+import OrderItem from "../sequelize/models/OrderItem";
 import {OrderStatus} from "axioshop-shared/src/db-models/IOrder";
 import {ShopStatsResponse} from "axioshop-shared/src/api/ShopController-types";
 
@@ -29,21 +29,21 @@ export class ShopStatsService {
             revenueInProgressResult,
             productRows,
         ] = await Promise.all([
-            products.count({where: shopWhere}),
-            products.count({where: {...shopWhere, active: true}}),
-            categories.count({where: shopWhere}),
-            orders.count({where: shopWhere}),
-            orders.count({where: {...shopWhere, status: 'pending'}}),
-            orders.sum('total_amount', {
+            Product.count({where: shopWhere}),
+            Product.count({where: {...shopWhere, active: true}}),
+            Category.count({where: shopWhere}),
+            Order.count({where: shopWhere}),
+            Order.count({where: {...shopWhere, status: 'pending'}}),
+            Order.sum('total_amount', {
                 where: {
                     ...shopWhere,
                     status: {[Op.ne]: 'cancelled'},
                 },
             }),
-            orders.sum('total_amount', {
+            Order.sum('total_amount', {
                 where: {...shopWhere, status: 'delivered'},
             }),
-            orders.sum('total_amount', {
+            Order.sum('total_amount', {
                 where: {
                     ...shopWhere,
                     status: {
@@ -51,7 +51,7 @@ export class ShopStatsService {
                     },
                 },
             }),
-            products.findAll({where: {...shopWhere, active: true}}),
+            Product.findAll({where: {...shopWhere, active: true}}),
         ]);
 
         const catalogValue = productRows.reduce((sum, row) => {
@@ -76,9 +76,9 @@ export class ShopStatsService {
     }
 
     private async syncOrderTotals(shopUserId: number): Promise<void> {
-        const shopOrders = await orders.findAll({
+        const shopOrders = await Order.findAll({
             where: {shop_user_id: shopUserId},
-            include: [{model: order_items, as: 'items'}],
+            include: [{model: OrderItem, as: 'items'}],
         });
 
         for (const order of shopOrders) {

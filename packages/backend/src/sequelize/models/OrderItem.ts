@@ -11,13 +11,14 @@ import {
     UpdatedAt,
 } from "sequelize-typescript";
 import {IOrderItem} from "axioshop-shared/src/db-models/IOrderItem";
-import orders from "./Order";
-import products from "./Product";
+import Order from "./Order";
+import Product from "./Product";
 
 @Table({
     charset: 'utf8mb4',
+    tableName: 'OrderItem'
 })
-export default class order_items extends Model<IOrderItem> {
+export default class OrderItem extends Model<IOrderItem> {
     @PrimaryKey
     @AutoIncrement
     @Column({
@@ -26,14 +27,14 @@ export default class order_items extends Model<IOrderItem> {
     })
     declare id: number;
 
-    @ForeignKey(() => orders)
+    @ForeignKey(() => Order)
     @Column({
         type: DataType.INTEGER,
         allowNull: false,
     })
     declare order_id: number;
 
-    @ForeignKey(() => products)
+    @ForeignKey(() => Product)
     @Column({
         type: DataType.INTEGER,
         allowNull: true,
@@ -85,9 +86,9 @@ export default class order_items extends Model<IOrderItem> {
     })
     declare updatedAt: Date;
 
-    @BelongsTo(() => orders, 'order_id')
-    declare order: orders;
+    @BelongsTo(() => Order, 'order_id')
+    declare order: Order;
 
-    @BelongsTo(() => products, 'product_id')
-    declare product: products | null;
+    @BelongsTo(() => Product, 'product_id')
+    declare product: Product | null;
 }

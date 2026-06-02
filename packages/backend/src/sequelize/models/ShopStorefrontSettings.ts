@@ -17,9 +17,9 @@ import users from "./User";
 
 @Table({
     charset: 'utf8mb4',
-    tableName: 'shop_storefront_settings',
+    tableName: 'ShopStorefrontSettings',
 })
-export default class shop_storefront_settings extends Model {
+export default class ShopStorefrontSettings extends Model {
     @PrimaryKey
     @AutoIncrement
     @Column({

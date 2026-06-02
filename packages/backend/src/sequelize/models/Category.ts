@@ -13,12 +13,13 @@ import {
 } from "sequelize-typescript";
 import {ICategory} from "axioshop-shared/src/db-models/ICategory";
 import users from "./User";
-import products from "./Product";
+import Product from "./Product";
 
 @Table({
     charset: 'utf8mb4',
+    tableName: 'Category'
 })
-export default class categories extends Model<ICategory> {
+export default class Category extends Model<ICategory> {
     @PrimaryKey
     @AutoIncrement
     @Column({
@@ -64,6 +65,6 @@ export default class categories extends Model<ICategory> {
     @BelongsTo(() => users, 'shop_user_id')
     declare shopUser: users;
 
-    @HasMany(() => products, 'category_id')
-    declare products: products[];
+    @HasMany(() => Product, 'category_id')
+    declare products: Product[];
 }

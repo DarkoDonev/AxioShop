@@ -2,40 +2,40 @@
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        await queryInterface.addColumn('products', 'category_id', {
+        await queryInterface.addColumn('Product', 'category_id', {
             type: Sequelize.INTEGER,
             allowNull: true,
             references: {
-                model: 'categories',
+                model: 'Category',
                 key: 'id',
             },
             onUpdate: 'CASCADE',
             onDelete: 'SET NULL',
         });
-        await queryInterface.addColumn('products', 'description', {
+        await queryInterface.addColumn('Product', 'description', {
             type: Sequelize.TEXT,
             allowNull: true,
         });
-        await queryInterface.addColumn('products', 'price', {
+        await queryInterface.addColumn('Product', 'price', {
             type: Sequelize.DECIMAL(10, 2),
             allowNull: false,
             defaultValue: 0,
         });
-        await queryInterface.addColumn('products', 'discount_price', {
+        await queryInterface.addColumn('Product', 'discount_price', {
             type: Sequelize.DECIMAL(10, 2),
             allowNull: true,
         });
-        await queryInterface.addColumn('products', 'image_path', {
+        await queryInterface.addColumn('Product', 'image_path', {
             type: Sequelize.STRING,
             allowNull: true,
         });
     },
 
     async down(queryInterface) {
-        await queryInterface.removeColumn('products', 'image_path');
-        await queryInterface.removeColumn('products', 'discount_price');
-        await queryInterface.removeColumn('products', 'price');
-        await queryInterface.removeColumn('products', 'description');
-        await queryInterface.removeColumn('products', 'category_id');
+        await queryInterface.removeColumn('Product', 'image_path');
+        await queryInterface.removeColumn('Product', 'discount_price');
+        await queryInterface.removeColumn('Product', 'price');
+        await queryInterface.removeColumn('Product', 'description');
+        await queryInterface.removeColumn('Product', 'category_id');
     },
 };

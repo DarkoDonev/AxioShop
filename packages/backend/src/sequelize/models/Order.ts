@@ -13,12 +13,13 @@ import {
 } from "sequelize-typescript";
 import {IOrder, OrderStatus} from "axioshop-shared/src/db-models/IOrder";
 import users from "./User";
-import order_items from "./OrderItem";
+import OrderItem from "./OrderItem";
 
 @Table({
     charset: 'utf8mb4',
+    tableName: 'Order'
 })
-export default class orders extends Model<IOrder> {
+export default class Order extends Model<IOrder> {
     @PrimaryKey
     @AutoIncrement
     @Column({
@@ -107,6 +108,6 @@ export default class orders extends Model<IOrder> {
     @BelongsTo(() => users, 'customer_user_id')
     declare customerUser: users | null;
 
-    @HasMany(() => order_items, 'order_id')
-    declare items: order_items[];
+    @HasMany(() => OrderItem, 'order_id')
+    declare items: OrderItem[];
 }

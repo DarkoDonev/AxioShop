@@ -1,5 +1,5 @@
-import categories from "../sequelize/models/Category";
-import products from "../sequelize/models/Product";
+import Category from "../sequelize/models/Category";
+import Product from "../sequelize/models/Product";
 import {CreateCategoryBody, UpdateCategoryBody} from "axioshop-shared/src/api/ShopController-types";
 import {HttpError} from "routing-controllers";
 import {ShopProductsService} from "./ShopProductsService";
@@ -7,7 +7,7 @@ import {ShopProductsService} from "./ShopProductsService";
 export class CategoriesService {
     private productsService = new ShopProductsService();
     public async list(shopUserId: number) {
-        const rows = await categories.findAll({
+        const rows = await Category.findAll({
             where: {shop_user_id: shopUserId},
             order: [['name', 'ASC']],
         });
@@ -20,7 +20,7 @@ export class CategoriesService {
             throw new HttpError(400, 'name is required');
         }
 
-        const row = await categories.create({
+        const row = await Category.create({
             name,
             shop_user_id: shopUserId,
             active: body.active ?? true,
@@ -51,7 +51,7 @@ export class CategoriesService {
     public async delete(shopUserId: number, categoryId: number) {
         const row = await this.findOwned(shopUserId, categoryId);
 
-        const categoryProducts = await products.findAll({
+        const categoryProducts = await Product.findAll({
             where: {shop_user_id: shopUserId, category_id: categoryId},
         });
 
@@ -67,7 +67,7 @@ export class CategoriesService {
     }
 
     public async findOwned(shopUserId: number, categoryId: number) {
-        const row = await categories.findOne({
+        const row = await Category.findOne({
             where: {id: categoryId, shop_user_id: shopUserId},
         });
         if (!row) {

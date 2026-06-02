@@ -1,13 +1,14 @@
 import {Column, CreatedAt, Table, UpdatedAt, Model, DataType, ForeignKey} from "sequelize-typescript";
 import {IUserRole} from "axioshop-shared/src/db-models/IUserRole";
-import users from "./User";
-import roles from "./Role";
+import User from "./User";
+import Role from "./Role";
 
 
 @Table({
     charset: 'utf8mb4',
+    tableName: 'UserRole'
 })
-export default class user_roles extends Model<IUserRole> {
+export default class UserRole extends Model<IUserRole> {
 
     @CreatedAt
     @Column({
@@ -23,7 +24,7 @@ export default class user_roles extends Model<IUserRole> {
     })
     declare updatedAt: Date;
 
-    @ForeignKey(() => users)
+    @ForeignKey(() => User)
     @Column({
         type: DataType.INTEGER,
         primaryKey: true,
@@ -31,7 +32,7 @@ export default class user_roles extends Model<IUserRole> {
     })
     declare idUser: number
 
-    @ForeignKey(() => roles)
+    @ForeignKey(() => Role)
     @Column({
         type: DataType.INTEGER,
         primaryKey: true,

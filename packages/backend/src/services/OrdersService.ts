@@ -1,6 +1,6 @@
-import orders from "../sequelize/models/Order";
-import order_items from "../sequelize/models/OrderItem";
-import products from "../sequelize/models/Product";
+import Order from "../sequelize/models/Order";
+import OrderItem from "../sequelize/models/OrderItem";
+import Product from "../sequelize/models/Product";
 import sequelizeConnection from "../sequelize";
 import {ORDER_STATUSES, OrderStatus} from "axioshop-shared/src/db-models/IOrder";
 import {OrderDetailResponse, OrderListItem} from "axioshop-shared/src/api/ShopController-types";
@@ -12,9 +12,9 @@ import {StorefrontLabelsService} from "./StorefrontLabelsService";
 export class OrdersService {
     private storefrontSettingsService = new StorefrontLabelsService();
     public async list(shopUserId: number): Promise<OrderListItem[]> {
-        const rows = await orders.findAll({
+        const rows = await Order.findAll({
             where: {shop_user_id: shopUserId},
-            include: [{model: order_items, as: 'items', attributes: ['id']}],
+            include: [{model: OrderItem, as: 'items', attributes: ['id']}],
             order: [['createdAt', 'DESC']],
         });
 
@@ -28,9 +28,9 @@ export class OrdersService {
     }
 
     public async getById(shopUserId: number, orderId: number): Promise<OrderDetailResponse> {
-        const row = await orders.findOne({
+        const row = await Order.findOne({
             where: {id: orderId, shop_user_id: shopUserId},
-            include: [{model: order_items, as: 'items'}],
+            include: [{model: OrderItem, as: 'item'}],
         });
 
         if (!row) {
@@ -72,7 +72,7 @@ export class OrdersService {
                 throw new HttpError(400, 'quantity must be a positive integer');
             }
 
-            const product = await products.findOne({
+            const product = await Product.findOne({
                 where: {id: item.product_id, shop_user_id: shopUserId, active: true},
             });
             if (!product) {
@@ -100,7 +100,7 @@ export class OrdersService {
         const totalAmount = Number((subtotal + deliveryFee).toFixed(2));
 
         const createdOrder = await sequelizeConnection.transaction(async transaction => {
-            const order = await orders.create({
+            const order = await Order.create({
                 shop_user_id: shopUserId,
                 customer_user_id: customerUserId ?? null,
                 customer_name: customerName,
@@ -112,7 +112,7 @@ export class OrdersService {
             }, {transaction});
 
             const items = await Promise.all(lineItems.map(item =>
-                order_items.create({
+                OrderItem.create({
                     order_id: order.id,
                     ...item,
                 }, {transaction}),
@@ -133,7 +133,7 @@ export class OrdersService {
             throw new HttpError(400, 'invalid order status');
         }
 
-        const row = await orders.findOne({
+        const row = await Order.findOne({
             where: {id: orderId, shop_user_id: shopUserId},
         });
 

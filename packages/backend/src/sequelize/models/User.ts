@@ -10,13 +10,14 @@ import {
     UpdatedAt,
 } from "sequelize-typescript";
 import {IUser} from "axioshop-shared/src/db-models/IUser";
-import user_roles from "./UserRole";
-import roles from "./Role";
+import UserRole from "./UserRole";
+import Role from "./Role";
 
 @Table({
     charset: 'utf8mb4',
+    tableName: 'User'
 })
-export default class users extends Model<IUser> {
+export default class User extends Model<IUser> {
     @PrimaryKey
     @AutoIncrement
     @Column({
@@ -77,10 +78,10 @@ export default class users extends Model<IUser> {
     })
     declare updatedAt: Date;
 
-    @BelongsToMany(() => roles, {
-        through: () => user_roles,
+    @BelongsToMany(() => Role, {
+        through: () => UserRole,
         foreignKey: 'idUser',
         otherKey: 'idRole',
     })
-    declare roles: roles[];
+    declare roles: Role[];
 }

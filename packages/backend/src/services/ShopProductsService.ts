@@ -1,6 +1,6 @@
 import {Op} from "sequelize";
-import products from "../sequelize/models/Product";
-import categories from "../sequelize/models/Category";
+import Product from "../sequelize/models/Product";
+import Category from "../sequelize/models/Category";
 import {
     CreateProductBody,
     UpdateProductBody,
@@ -15,7 +15,7 @@ export class ShopProductsService {
             where.category_id = categoryId;
         }
 
-        const rows = await products.findAll({
+        const rows = await Product.findAll({
             where,
             order: [['name', 'ASC']],
         });
@@ -37,7 +37,7 @@ export class ShopProductsService {
         const price = this.parsePrice(body.price, 'price');
         const discountPrice = this.parseOptionalPrice(body.discount_price);
 
-        const row = await products.create({
+        const row = await Product.create({
             name,
             shop_user_id: shopUserId,
             category_id: body.category_id,
@@ -107,7 +107,7 @@ export class ShopProductsService {
     }
 
     private async findOwned(shopUserId: number, productId: number) {
-        const row = await products.findOne({
+        const row = await Product.findOne({
             where: {id: productId, shop_user_id: shopUserId},
         });
         if (!row) {
@@ -117,7 +117,7 @@ export class ShopProductsService {
     }
 
     private async validateCategory(shopUserId: number, categoryId: number) {
-        const category = await categories.findOne({
+        const category = await Category.findOne({
             where: {id: categoryId, shop_user_id: shopUserId},
         });
         if (!category) {
@@ -144,7 +144,7 @@ export class ShopProductsService {
         return price;
     }
 
-    private toPlainProduct(row: products) {
+    private toPlainProduct(row: Product) {
         const plain = row.get({plain: true});
         return {
             ...plain,

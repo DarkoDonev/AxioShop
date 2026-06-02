@@ -1,14 +1,14 @@
 require('dotenv').config();
-
+import User from "./models/User";
 import {Sequelize} from "sequelize-typescript";
-import user_roles from "./models/UserRole";
-import users from "./models/User";
-import roles from "./models/Role";
-import products from "./models/Product";
-import categories from "./models/Category";
-import orders from "./models/Order";
-import order_items from "./models/OrderItem";
-import shop_storefront_settings from "./models/ShopStorefrontSettings";
+import UserRole from "./models/UserRole";
+import Role from "./models/Role";
+import Product from "./models/Product";
+import Category from "./models/Category";
+import Order from "./models/Order";
+import OrderItem from "./models/OrderItem";
+import ShopStorefrontSettings from "./models/ShopStorefrontSettings";
+
 
 const sequelizeConnection = new Sequelize({
     dialect: 'mysql',
@@ -18,14 +18,14 @@ const sequelizeConnection = new Sequelize({
     username: process.env["DB_USER"]!,
     password: process.env["DB_PASSWORD"]!,
     models: [
-        roles,
-        user_roles,
-        users,
-        products,
-        categories,
-        orders,
-        order_items,
-        shop_storefront_settings,
+        Role,
+        UserRole,
+        User,
+        Product,
+        Category,
+        Order,
+        OrderItem,
+        ShopStorefrontSettings,
     ],
     dialectOptions: {
         connectTimeout: 15000,

@@ -13,8 +13,9 @@ import {UserRoleName} from "axioshop-shared/src/data/user-roles";
 
 @Table({
     charset: 'utf8mb4',
+    tableName: 'Role'
 })
-export default class roles extends Model<IRole> {
+export default class Role extends Model<IRole> {
     @PrimaryKey
     @AutoIncrement
     @Column({

@@ -6,7 +6,7 @@ import {StoreShopResolver} from "../../services/StoreShopResolver";
 import {CreateOrderBody, CreateOrderResponse, StoreInfoResponse} from "axioshop-shared/src/api/StoreController-types";
 import {getParsedToken} from "../../utils/jwtUtils";
 import users from "../../sequelize/models/User";
-import roles from "../../sequelize/models/Role";
+import Role from "../../sequelize/models/Role";
 
 @JsonController("/api/store")
 export class StoreController {
@@ -51,7 +51,7 @@ export class StoreController {
             }
 
             const user = await users.findOne({
-                include: [roles],
+                include: [Role],
                 where: {id: parsedToken.id, active: true},
             });
             if (!user) {

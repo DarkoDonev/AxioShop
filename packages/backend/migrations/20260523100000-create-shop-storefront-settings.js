@@ -2,7 +2,7 @@
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        await queryInterface.createTable('shop_storefront_settings', {
+        await queryInterface.createTable('ShopStorefrontSettings', {
             id: {
                 type: Sequelize.INTEGER,
                 autoIncrement: true,
@@ -14,7 +14,7 @@ module.exports = {
                 allowNull: false,
                 unique: true,
                 references: {
-                    model: 'users',
+                    model: 'User',
                     key: 'id',
                 },
                 onUpdate: 'CASCADE',
@@ -37,6 +37,6 @@ module.exports = {
     },
 
     async down(queryInterface) {
-        await queryInterface.dropTable('shop_storefront_settings');
+        await queryInterface.dropTable('ShopStorefrontSettings');
     },
 };

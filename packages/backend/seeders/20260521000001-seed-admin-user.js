@@ -16,7 +16,7 @@ module.exports = {
         const now = new Date();
 
         await queryInterface.bulkInsert(
-            'users',
+            'User',
             [
                 {
                     ...adminUser,
@@ -31,7 +31,7 @@ module.exports = {
         );
 
         await queryInterface.bulkInsert(
-            'user_roles',
+            'UserRole',
             [
                 {
                     idUser: 1,
@@ -47,11 +47,11 @@ module.exports = {
     },
 
     async down(queryInterface) {
-        await queryInterface.bulkDelete('user_roles', {
+        await queryInterface.bulkDelete('UserRoles', {
             idUser: adminUser.id,
             idRole: 1,
         });
-        await queryInterface.bulkDelete('users', {
+        await queryInterface.bulkDelete('User', {
             email: adminUser.email,
         });
     },

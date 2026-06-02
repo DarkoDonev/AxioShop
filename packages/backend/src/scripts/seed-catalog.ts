@@ -11,13 +11,13 @@
 import fs from 'fs';
 import path from 'path';
 import sequelizeConnection from '../sequelize';
-import users from '../sequelize/models/User';
-import roles from '../sequelize/models/Role';
-import user_roles from '../sequelize/models/UserRole';
-import categories from '../sequelize/models/Category';
-import products from '../sequelize/models/Product';
+import User from '../sequelize/models/User';
+import Role from '../sequelize/models/Role';
+import UserRole from '../sequelize/models/UserRole';
+import Category from '../sequelize/models/Category';
+import Product from '../sequelize/models/Product';
 import {encryptPassword} from '../utils/encrypt-password';
-import {getProductUploadDir, getProductImageRelativePath} from '../utils/productUpload';
+import {getProductImageRelativePath, getProductUploadDir} from '../utils/productUpload';
 
 require('dotenv').config();
 
@@ -308,14 +308,14 @@ async function downloadProductImage(
 }
 
 async function resolveShopUserId(): Promise<number> {
-    const shopRole = await roles.findOne({where: {name: 'shop'}});
+    const shopRole = await Role.findOne({where: {name: 'shop'}});
     if (!shopRole) {
         throw new Error('Shop role not found. Run migrations and seed roles first.');
     }
 
-    const existingShopUsers = await users.findAll({
+    const existingShopUsers = await User.findAll({
         include: [{
-            model: roles,
+            model: Role,
             where: {id: shopRole.id},
             through: {attributes: []},
         }],
@@ -328,7 +328,7 @@ async function resolveShopUserId(): Promise<number> {
     }
 
     const password = await encryptPassword(SHOP_USER.password);
-    const shopUser = await users.create({
+    const shopUser = await User.create({
         name: SHOP_USER.name,
         surname: SHOP_USER.surname,
         email: SHOP_USER.email,
@@ -337,7 +337,7 @@ async function resolveShopUserId(): Promise<number> {
         active: true,
     });
 
-    await user_roles.create({
+    await UserRole.create({
         idUser: shopUser.id,
         idRole: shopRole.id,
     });
@@ -347,13 +347,13 @@ async function resolveShopUserId(): Promise<number> {
 }
 
 async function ensureCategory(shopUserId: number, name: string): Promise<number> {
-    const existing = await categories.findOne({
+    const existing = await Category.findOne({
         where: {shop_user_id: shopUserId, name},
     });
     if (existing) {
         return existing.id;
     }
-    const created = await categories.create({
+    const created = await Category.create({
         name,
         shop_user_id: shopUserId,
         active: true,
@@ -367,7 +367,7 @@ async function seedProduct(
     categoryId: number,
     item: CatalogProduct,
 ): Promise<'created' | 'skipped' | 'updated'> {
-    const existing = await products.findOne({
+    const existing = await Product.findOne({
         where: {shop_user_id: shopUserId, name: item.name},
     });
 
@@ -397,7 +397,7 @@ async function seedProduct(
         return 'updated';
     }
 
-    await products.create(payload);
+    await Product.create(payload);
     return 'created';
 }
 
@@ -435,7 +435,7 @@ async function main(): Promise<void> {
         console.log('');
     }
 
-    const total = await products.count({where: {shop_user_id: shopUserId, active: true}});
+    const total = await Product.count({where: {shop_user_id: shopUserId, active: true}});
     console.log('Done.');
     console.log(`  Created: ${created}`);
     console.log(`  Updated: ${updated}`);

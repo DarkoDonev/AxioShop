@@ -2,7 +2,7 @@
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        await queryInterface.createTable('orders', {
+        await queryInterface.createTable('Order', {
             id: {
                 type: Sequelize.INTEGER,
                 autoIncrement: true,
@@ -13,7 +13,7 @@ module.exports = {
                 type: Sequelize.INTEGER,
                 allowNull: false,
                 references: {
-                    model: 'users',
+                    model: 'User',
                     key: 'id',
                 },
                 onUpdate: 'CASCADE',
@@ -23,7 +23,7 @@ module.exports = {
                 type: Sequelize.INTEGER,
                 allowNull: true,
                 references: {
-                    model: 'users',
+                    model: 'User',
                     key: 'id',
                 },
                 onUpdate: 'CASCADE',
@@ -68,7 +68,7 @@ module.exports = {
             },
         });
 
-        await queryInterface.createTable('order_items', {
+        await queryInterface.createTable('OrderItem', {
             id: {
                 type: Sequelize.INTEGER,
                 autoIncrement: true,
@@ -79,7 +79,7 @@ module.exports = {
                 type: Sequelize.INTEGER,
                 allowNull: false,
                 references: {
-                    model: 'orders',
+                    model: 'Order',
                     key: 'id',
                 },
                 onUpdate: 'CASCADE',
@@ -89,7 +89,7 @@ module.exports = {
                 type: Sequelize.INTEGER,
                 allowNull: true,
                 references: {
-                    model: 'products',
+                    model: 'Product',
                     key: 'id',
                 },
                 onUpdate: 'CASCADE',
@@ -128,7 +128,7 @@ module.exports = {
     },
 
     async down(queryInterface) {
-        await queryInterface.dropTable('order_items');
-        await queryInterface.dropTable('orders');
+        await queryInterface.dropTable('OrderItem');
+        await queryInterface.dropTable('Order');
     },
 };

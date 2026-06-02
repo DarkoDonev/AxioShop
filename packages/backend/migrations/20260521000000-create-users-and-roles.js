@@ -2,7 +2,7 @@
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        await queryInterface.createTable('roles', {
+        await queryInterface.createTable('Role', {
             id: {
                 type: Sequelize.INTEGER,
                 autoIncrement: true,
@@ -24,7 +24,7 @@ module.exports = {
             },
         });
 
-        await queryInterface.createTable('users', {
+        await queryInterface.createTable('User', {
             id: {
                 type: Sequelize.INTEGER,
                 autoIncrement: true,
@@ -67,13 +67,13 @@ module.exports = {
             },
         });
 
-        await queryInterface.createTable('user_roles', {
+        await queryInterface.createTable('UserRole', {
             idUser: {
                 type: Sequelize.INTEGER,
                 primaryKey: true,
                 allowNull: false,
                 references: {
-                    model: 'users',
+                    model: 'User',
                     key: 'id',
                 },
                 onUpdate: 'CASCADE',
@@ -84,7 +84,7 @@ module.exports = {
                 primaryKey: true,
                 allowNull: false,
                 references: {
-                    model: 'roles',
+                    model: 'Role',
                     key: 'id',
                 },
                 onUpdate: 'CASCADE',
@@ -102,8 +102,8 @@ module.exports = {
     },
 
     async down(queryInterface) {
-        await queryInterface.dropTable('user_roles');
-        await queryInterface.dropTable('users');
-        await queryInterface.dropTable('roles');
+        await queryInterface.dropTable('UserRole');
+        await queryInterface.dropTable('User');
+        await queryInterface.dropTable('Role');
     },
 };

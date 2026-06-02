@@ -13,7 +13,7 @@ import sequelizeConnection from "./sequelize";
 import {getParsedToken} from "./utils/jwtUtils";
 import users from "./sequelize/models/User";
 import User from "./sequelize/models/User";
-import roles from "./sequelize/models/Role";
+import Role from "./sequelize/models/Role";
 import {InvalidUserError} from "./routes/responses/InvalidUserError";
 import {InactiveUserError} from "./routes/responses/InactiveUserError";
 
@@ -88,7 +88,7 @@ useExpressServer(app, {
                 return false;
             }
             const user = await User.findOne({
-                include: [roles],
+                include: [Role],
                 where: {id: parsedToken.id},
             });
             return user != null && user.roles.filter(it => roleNames.includes(it.name)).length > 0;

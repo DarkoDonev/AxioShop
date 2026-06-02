@@ -1,12 +1,12 @@
 import {Op} from "sequelize";
 import users from "../sequelize/models/User";
-import roles from "../sequelize/models/Role";
+import Role from "../sequelize/models/Role";
 import {CreateUserBody, ShopUsersApi} from "axioshop-shared/src/api/UsersController-types";
 import {USER_ROLES} from "axioshop-shared/src/data/user-roles";
 import {HttpError} from "routing-controllers";
 import {encryptPassword} from "../utils/encrypt-password";
 import sequelizeConnection from "../sequelize";
-import user_roles from "../sequelize/models/UserRole";
+import UserRole from "../sequelize/models/UserRole";
 import {comparePassword, createRefreshToken, createToken} from "../utils/jwtUtils";
 
 export class UsersService {
@@ -14,7 +14,7 @@ export class UsersService {
         const foundUsers = await users.findAll({
             include: [
                 {
-                    model: roles,
+                    model: Role,
                     as: 'roles',
                     through: {attributes: []},
                 },
@@ -29,7 +29,7 @@ export class UsersService {
         const user = await users.findOne({
             include: [
                 {
-                    model: roles,
+                    model: Role,
                     as: 'roles',
                     through: {attributes: []},
                 },
@@ -85,7 +85,7 @@ export class UsersService {
         }
 
         return await sequelizeConnection.transaction(async transaction => {
-            const role = await roles.findOne({
+            const role = await Role.findOne({
                 where: {name: body.role},
                 transaction,
             });
@@ -105,7 +105,7 @@ export class UsersService {
                 {transaction},
             );
 
-            await user_roles.create(
+            await UserRole.create(
                 {idUser: createdUser.id, idRole: role.id},
                 {transaction},
             );
@@ -113,7 +113,7 @@ export class UsersService {
             const userWithRoles = await users.findByPk(createdUser.id, {
                 include: [
                     {
-                        model: roles,
+                        model: Role,
                         as: 'roles',
                         through: {attributes: []},
                     },
@@ -146,7 +146,7 @@ export class UsersService {
         const user = await users.findByPk(id, {
             include: [
                 {
-                    model: roles,
+                    model: Role,
                     as: 'roles',
                     through: {attributes: []},
                 },
@@ -169,7 +169,7 @@ export class UsersService {
         const user = await users.findByPk(userId, {
             include: [
                 {
-                    model: roles,
+                    model: Role,
                     as: 'roles',
                     through: {attributes: []},
                 },
@@ -187,7 +187,7 @@ export class UsersService {
         }
 
         await sequelizeConnection.transaction(async transaction => {
-            await user_roles.destroy({where: {idUser: userId}, transaction});
+            await UserRole.destroy({where: {idUser: userId}, transaction});
             await user.destroy({transaction});
         });
 

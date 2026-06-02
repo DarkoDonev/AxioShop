@@ -1,6 +1,6 @@
 import {HttpError} from "routing-controllers";
 import users from "../sequelize/models/User";
-import roles from "../sequelize/models/Role";
+import Role from "../sequelize/models/Role";
 
 export class StoreShopResolver {
     private cachedShopUserId: number | null = null;
@@ -10,14 +10,14 @@ export class StoreShopResolver {
             return this.cachedShopUserId;
         }
 
-        const shopRole = await roles.findOne({where: {name: 'shop'}});
+        const shopRole = await Role.findOne({where: {name: 'shop'}});
         if (!shopRole) {
             throw new HttpError(503, 'Shop is not configured');
         }
 
         const shopUser = await users.findOne({
             include: [{
-                model: roles,
+                model: Role,
                 where: {id: shopRole.id},
                 through: {attributes: []},
             }],
